@@ -1,4 +1,5 @@
 import { businessDaysAgo } from "@/lib/date";
+import { isPersonalDelivery } from "@/lib/label-tracking";
 import type { ReceiptShipment } from "@/lib/interrapidisimo-receipt";
 import type { LabelRecord } from "@/lib/types";
 
@@ -50,7 +51,7 @@ function matchRecipient(label: LabelRecord, shipment: ReceiptShipment): Recipien
 }
 
 export function isPendingTrackingLabel(label: LabelRecord): boolean {
-  return !label.trackingNumber && label.status !== "anulado";
+  return !label.trackingNumber && label.status !== "anulado" && !isPersonalDelivery(label.carrier);
 }
 
 function byMostRecent(a: LabelRecord, b: LabelRecord): number {

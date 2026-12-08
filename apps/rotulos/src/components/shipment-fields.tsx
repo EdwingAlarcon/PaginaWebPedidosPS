@@ -1,5 +1,6 @@
 import { LABEL_SIZES } from "@/lib/types";
 import type { LabelDraft } from "@/lib/types";
+import { isPersonalDelivery, PERSONAL_DELIVERY_CARRIER } from "@/lib/label-tracking";
 import { PRINTABLE_LABEL_LIMITS } from "@/lib/validation";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
@@ -41,6 +42,14 @@ export function ShipmentFields({ value, onChange, errors, allowManualEdit }: { v
             maxLength={PRINTABLE_LABEL_LIMITS.carrier}
             onChange={(event) => set("carrier", event.target.value)}
           />
+          <label className="mt-2 flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={isPersonalDelivery(value.carrier)}
+              onChange={(event) => set("carrier", event.target.checked ? PERSONAL_DELIVERY_CARRIER : "")}
+            />
+            Entrega personal (sin guía)
+          </label>
         </FormField>
         <FormField label="Tamaño del rótulo">
           <Select value={value.size} onChange={(event) => set("size", event.target.value as LabelDraft["size"])}>

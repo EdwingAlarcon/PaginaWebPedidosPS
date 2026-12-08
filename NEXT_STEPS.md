@@ -45,10 +45,6 @@ reales desde agosto de 2026.
 
 ### Por decidir
 
-- **Motivo tras reabrir un pedido:** al reabrir un completado sin pagar se puede
-  editar sin motivo de ajuste (la reapertura sí queda en el historial). Es el
-  camino de corrección que indica `order-lock.ts`; exigir motivo ahí también
-  cambia interfaz y RPC.
 - Opcional: la CSP no define `script-src` (requiere nonces y probar con sesión).
 
 ### Mejoras opcionales (ninguna urgente)
@@ -89,6 +85,10 @@ reales desde agosto de 2026.
   registro"; un pedido de la app completado sin pago sigue siendo deuda.
 - **Pedido completado o pagado**: para tocar líneas, descuento o envío la RPC
   `update_order` exige motivo de ajuste.
+- **Editar un pedido reabierto no pide motivo** (2026-12-08): la reapertura
+  queda en el historial y es el camino de corrección.
+- **Entrega personal**: transportadora `ENTREGA PERSONAL`; esos rótulos no
+  cuentan como pendientes de guía.
 - **Guías de Interrapidísimo semi-manuales** (`/guias`): no hay API para
   clientes ni la guía viene en sus notificaciones. No volver a proponer
   automatización completa salvo que la transportadora cambie.

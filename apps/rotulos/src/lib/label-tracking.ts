@@ -25,3 +25,10 @@ export function buildTrackingWhatsAppText(label: LabelRecord): string {
   lines.push(DIVIDER, "_¡Gracias por tu compra!_ ✨");
   return lines.join("\n");
 }
+
+/** Transportadora de un rótulo que se entrega en mano: nunca lleva guía. */
+export const PERSONAL_DELIVERY_CARRIER = "ENTREGA PERSONAL";
+
+export function isPersonalDelivery(carrier: string): boolean {
+  return carrier.trim().toUpperCase() === PERSONAL_DELIVERY_CARRIER;
+}

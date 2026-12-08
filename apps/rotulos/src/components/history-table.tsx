@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MoreHorizontal, Plus, Printer, Copy, Pencil, Trash2, Download, Truck, MessageCircle } from "lucide-react";
+import { MoreHorizontal, Plus, Printer, Copy, Pencil, Trash2, Download, Truck, MessageCircle, Handshake } from "lucide-react";
 import { getLabelStore } from "@/lib/label-store";
 import type { LabelRecord } from "@/lib/types";
-import { buildTrackingWhatsAppText } from "@/lib/label-tracking";
+import { buildTrackingWhatsAppText, isPersonalDelivery, PERSONAL_DELIVERY_CARRIER } from "@/lib/label-tracking";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Badge, LabelStatusBadge } from "@/components/ui/badge";
@@ -37,6 +37,18 @@ export function HistoryTable({ labels }: { labels: LabelRecord[] }) {
     setTableLabels((current) => current.map((label) => (label.id === updated.id ? updated : label)));
     setTrackingLabel(null);
     toast.push({ variant: "success", title: "Guía de rastreo guardada." });
+  }
+
+  async function markPersonalDelivery(label: LabelRecord) {
+    try {
+      const store = getLabelStore();
+      const updated = await store.saveLabel({ ...label, carrier: PERSONAL_DELIVERY_CARRIER }, await store.getSettings());
+      setTableLabels((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+      toast.push({ variant: "success", title: "Marcado como entrega personal." });
+    } catch (error) {
+      console.error("No se pudo marcar la entrega personal", error);
+      toast.push({ variant: "danger", title: "No se pudo marcar la entrega personal." });
+    }
   }
 
   function sendTrackingByWhatsApp(label: LabelRecord) {
@@ -149,6 +161,12 @@ export function HistoryTable({ labels }: { labels: LabelRecord[] }) {
               <Truck className="size-4" aria-hidden="true" />
               {label.trackingNumber ? "Editar guia" : "Agregar guia"}
             </DropdownMenuItem>
+            {!label.trackingNumber && !isPersonalDelivery(label.carrier) ? (
+              <DropdownMenuItem onSelect={() => markPersonalDelivery(label)}>
+                <Handshake className="size-4" aria-hidden="true" />
+                Marcar entrega personal
+              </DropdownMenuItem>
+            ) : null}
             {label.trackingNumber ? (
               <DropdownMenuItem onSelect={() => sendTrackingByWhatsApp(label)} disabled={!label.recipient.phone}>
                 <MessageCircle className="size-4" aria-hidden="true" />
@@ -188,6 +206,8 @@ export function HistoryTable({ labels }: { labels: LabelRecord[] }) {
               <LabelStatusBadge status={label.status} />
               {label.trackingNumber ? (
                 <Badge variant="primary">Guía {label.trackingNumber}</Badge>
+              ) : isPersonalDelivery(label.carrier) ? (
+                <Badge variant="primary">Entrega personal</Badge>
               ) : (
                 <Badge variant="warning">Sin guía</Badge>
               )}
