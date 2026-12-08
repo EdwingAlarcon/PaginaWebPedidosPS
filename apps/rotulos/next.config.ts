@@ -4,6 +4,9 @@ import type { NextConfig } from "next";
 // directivas que no dependen de scripts/estilos en linea de Next (una
 // script-src estricta requiere nonces y probarla con sesion real).
 const securityHeaders = [
+  // App interna: ningún buscador debe indexarla. No bloquear en robots.txt,
+  // porque entonces el buscador no llega a leer esta cabecera.
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
