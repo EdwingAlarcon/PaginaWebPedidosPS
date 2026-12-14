@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createBlankLabelDraft, defaultSettings } from "@/lib/defaults";
 import { getBusinessStore } from "@/lib/business-store";
 import { buildLabelDraftFromOrder } from "@/lib/label-from-order";
 import { getLabelStore } from "@/lib/label-store";
-import { formatOrderNumber } from "@/lib/order-number";
 import { validateLabelDraft } from "@/lib/validation";
 import { LABEL_SIZES } from "@/lib/types";
 import type { LabelDraft, LabelSettings } from "@/lib/types";
@@ -15,6 +14,12 @@ import { OrderNumberPreview } from "@/components/order-number-preview";
 import { RecipientFields } from "@/components/recipient-fields";
 import { SenderFields } from "@/components/sender-fields";
 import { ShipmentFields } from "@/components/shipment-fields";
+
+function saveErrorMessage(error: unknown): string {
+  return error instanceof Error && error.message === "duplicate_order_number"
+    ? "Ya existe un rótulo con ese número de pedido. Cámbialo o déjalo vacío."
+    : "No se pudo guardar el rótulo. Revisa la conexión e intenta de nuevo.";
+}
 
 function openPrintDialog(size: LabelDraft["size"]) {
   const { widthCm, heightCm } = LABEL_SIZES[size];
@@ -84,12 +89,6 @@ export function LabelForm() {
     };
   }, []);
 
-  const nextPreview = useMemo(() => formatOrderNumber(settings.orderNumberConfig, {
-    date: new Date(`${draft.date}T00:00:00Z`),
-    sequence: 1,
-    city: draft.recipient.city,
-    department: draft.recipient.department,
-  }), [draft.date, draft.recipient.city, draft.recipient.department, settings.orderNumberConfig]);
   const errorEntries = Object.entries(errors);
 
   function focusField(fieldId: string) {
@@ -113,6 +112,8 @@ export function LabelForm() {
       const saved = await getLabelStore().saveLabel(draft, settings);
       setDraft(saved);
       setSaveStatus("Rótulo guardado.");
+    } catch (error) {
+      setSaveStatus(saveErrorMessage(error));
     } finally {
       setSaving(false);
     }
@@ -124,15 +125,13 @@ export function LabelForm() {
     try {
       // Guardar como "impreso" antes de abrir la impresion: si no se guarda, el
       // rotulo no queda en el historial ni Despacho sabe que ya se imprimio.
-      const printed =
-        draft.id && draft.status === "impreso"
-          ? draft
-          : await getLabelStore().saveLabel({ ...draft, status: "impreso" }, settings);
+      // Se guarda siempre: un rotulo ya impreso puede tener correcciones nuevas.
+      const printed = await getLabelStore().saveLabel({ ...draft, status: "impreso" }, settings);
       setDraft(printed);
       setSaveStatus("Rótulo guardado como impreso.");
       window.setTimeout(() => openPrintDialog(printed.size), 150);
-    } catch {
-      setSaveStatus("No se pudo guardar el rótulo, por eso no se imprimió. Intenta de nuevo.");
+    } catch (error) {
+      setSaveStatus(`${saveErrorMessage(error)} No se imprimió.`);
     } finally {
       setSaving(false);
     }
@@ -192,7 +191,7 @@ export function LabelForm() {
             </>
           ) : saveStatus}
         </div>
-        <OrderNumberPreview value={nextPreview} />
+        <OrderNumberPreview value={draft.orderNumber} />
         <SenderFields value={draft.sender} onChange={(sender) => setDraft((current) => ({ ...current, sender: typeof sender === "function" ? sender(current.sender) : sender }))} errors={errors} />
         <RecipientFields value={draft.recipient} onChange={(recipient) => setDraft((current) => ({ ...current, recipient: typeof recipient === "function" ? recipient(current.recipient) : recipient }))} errors={errors} />
         <ShipmentFields value={draft} onChange={setDraft} errors={errors} allowManualEdit={settings.orderNumberConfig.allowManualEdit} />

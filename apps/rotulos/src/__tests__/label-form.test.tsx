@@ -287,4 +287,32 @@ describe("LabelForm", () => {
     await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
     expect((await getLabelStore().getLabel(saved.id))?.status).toBe("impreso");
   });
+
+  it("tells the user when the order number is already used", async () => {
+    const existing = createBlankLabelDraft();
+    existing.orderNumber = "PS-REPETIDO";
+    await getLabelStore().saveLabel(existing, defaultSettings);
+
+    render(<LabelForm />);
+    await fillValidDraft();
+    fireEvent.change(document.getElementById("orderNumber")!, { target: { value: "PS-REPETIDO" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar rótulo" }));
+
+    expect(await screen.findByText(/Ya existe un rótulo con ese número/)).toBeInTheDocument();
+  });
+
+  it("saves new corrections when printing a label that was already printed", async () => {
+    const print = vi.spyOn(window, "print").mockImplementation(() => undefined);
+    render(<LabelForm />);
+    await fillValidDraft();
+    fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+
+    const recipient = within(screen.getByRole("group", { name: "Destinatario" }));
+    fireEvent.change(recipient.getByLabelText(/Dirección completa/), { target: { value: "Carrera 99 # 1-1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
+
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(2));
+    expect((await getLabelStore().listLabels())[0].recipient.address).toBe("CARRERA 99 # 1-1");
+  });
 });

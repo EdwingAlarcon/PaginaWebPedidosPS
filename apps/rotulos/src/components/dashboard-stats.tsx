@@ -125,7 +125,7 @@ export function DashboardStats() {
     });
   }, []);
 
-  const todayOrders = orders.filter((order) => isToday(order.orderDate));
+  const todayOrders = orders.filter((order) => order.status !== "cancelled" && isToday(order.orderDate));
   const todayRevenue = todayOrders.reduce((sum, order) => sum + order.total, 0);
   const pendingOrders = orders.filter((order) => order.status === "pending");
   const latestOrders = [...orders]

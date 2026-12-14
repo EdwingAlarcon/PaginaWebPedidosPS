@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { businessToday } from "@/lib/date";
 import type { Customer, OrderRecord } from "@/lib/business-types";
 
 function makeOrder(overrides: Partial<OrderRecord>): OrderRecord {
@@ -95,5 +96,18 @@ describe("DashboardStats - Que hacer hoy", () => {
     expect(await screen.findByText("No se pudieron cargar los rótulos")).toBeInTheDocument();
     expect(screen.queryByText("Aún no hay rótulos")).not.toBeInTheDocument();
     errorSpy.mockRestore();
+  });
+
+  it("no cuenta los pedidos cancelados de hoy", async () => {
+    orders.push(makeOrder({ id: "o3", status: "cancelled", orderDate: businessToday(), total: 77000 }));
+    try {
+      render(<DashboardStats />);
+      const card = (await screen.findByText("Ventas hoy")).closest("div")!.parentElement!;
+      await waitFor(() => expect(within(screen.getByRole("region", { name: /qué hacer hoy/i })).getByText("1 pedido con saldo")).toBeInTheDocument());
+      expect(card).toHaveTextContent("$0");
+      expect(card).not.toHaveTextContent("77.000");
+    } finally {
+      orders.pop();
+    }
   });
 });

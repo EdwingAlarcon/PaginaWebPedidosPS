@@ -127,24 +127,39 @@ export function OrderForm() {
     setDraft((current) => ({ ...current, customer: { ...current.customer, [field]: value } }));
   }
 
+  // Al seguir escribiendo despues de una coincidencia ("MARIA" -> "MARIA GOMEZ")
+  // hay que retirar los datos autocargados: guardarlos con el telefono de otra
+  // persona renombraria su ficha.
   function handleCustomerNameChange(value: string) {
-    setCustomerField("fullName", value);
-    const match = customerOptions.find((customer) => normalizeName(customer.fullName) === normalizeName(value));
-    if (match) {
-      setDraft((current) => ({
-        ...current,
-        customer: {
-          fullName: match.fullName,
-          phone: match.phone,
-          email: match.email,
-          department: match.department,
-          city: match.city,
-          locality: match.locality ?? "",
-          address: match.address,
-          neighborhood: match.neighborhood,
-        },
-      }));
-    }
+    const findByName = (name: string) => customerOptions.find((customer) => normalizeName(customer.fullName) === normalizeName(name));
+    const match = findByName(value);
+    setDraft((current) => {
+      const previous = findByName(current.customer.fullName);
+      const typed = { ...current, customer: { ...current.customer, fullName: value } };
+      // Misma ficha que antes: no rellenar de nuevo (borraria espacios y correcciones).
+      if (match && match.id === previous?.id) return typed;
+      if (match) {
+        return {
+          ...current,
+          customer: {
+            fullName: match.fullName,
+            phone: match.phone,
+            email: match.email,
+            department: match.department,
+            city: match.city,
+            locality: match.locality ?? "",
+            address: match.address,
+            neighborhood: match.neighborhood,
+          },
+        };
+      }
+      if (!previous) return typed;
+      const customer = { ...typed.customer };
+      for (const field of ["phone", "email", "department", "city", "locality", "address", "neighborhood"] as const) {
+        if ((customer[field] ?? "") === (previous[field] ?? "")) customer[field] = "";
+      }
+      return { ...typed, customer };
+    });
   }
 
   function setItem(index: number, field: keyof OrderDraft["items"][number], value: string | number) {

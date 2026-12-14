@@ -83,3 +83,34 @@ describe("OrderForm con inventario real", () => {
     expect(orders[0].items[0].productId).toBe(product.id);
   });
 });
+
+describe("OrderForm y clientes con nombre parecido", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it("no arrastra los datos de MARIA al escribir MARIA GOMEZ", async () => {
+    await getBusinessStore().saveOrder({
+      customer: { fullName: "Maria", phone: "3001112233", email: "", department: "", city: "", locality: "", address: "Calle 1", neighborhood: "" },
+      orderDate: "2026-12-01",
+      status: "pending",
+      notes: "",
+      discount: 0,
+      shippingCost: 0,
+      items: [{ productCode: "A", productName: "Aretes", category: "", quantity: 1, unitPrice: 1000 }],
+    });
+    const user = userEvent.setup();
+    renderWithToast(<OrderForm />);
+    const name = screen.getByPlaceholderText("Busca o escribe un cliente nuevo");
+    await waitFor(() => expect(document.querySelector('option[value="MARIA"]')).not.toBeNull());
+
+    await user.type(name, "Maria");
+    expect(screen.getByLabelText("Teléfono")).toHaveValue("3001112233");
+    await user.type(name, " Gomez");
+
+    expect(name).toHaveValue("MARIA Gomez");
+    expect(screen.getByLabelText("Teléfono")).toHaveValue("");
+    expect(screen.getByLabelText("Dirección")).toHaveValue("");
+  });
+});
