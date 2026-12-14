@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, MessageCircle } from "lucide-react";
+import { isAccessory } from "@/lib/accessories";
 import { getBusinessStore } from "@/lib/business-store";
 import { getLabelStore } from "@/lib/label-store";
 import { downloadBlob } from "@/lib/order-summary-image";
@@ -25,7 +26,10 @@ export function CatalogGenerator() {
   useEffect(() => {
     getBusinessStore()
       .listProductCodes()
-      .then((products) => setCounts({ total: products.length, withoutPhoto: products.filter((product) => !product.imageUrl).length }))
+      .then((all) => {
+        const products = all.filter((product) => !isAccessory(product));
+        setCounts({ total: products.length, withoutPhoto: products.filter((product) => !product.imageUrl).length });
+      })
       .catch(() => setCounts(null));
   }, []);
 
@@ -34,7 +38,9 @@ export function CatalogGenerator() {
       getBusinessStore().listProductCodes(),
       getLabelStore().getSettings(),
     ]);
-    const products = onlyWithPhoto ? allProducts.filter((product) => product.imageUrl) : allProducts;
+    // Los accesorios del proveedor tienen su propio catalogo: no van en el de Purple Shop.
+    const own = allProducts.filter((product) => !isAccessory(product));
+    const products = onlyWithPhoto ? own.filter((product) => product.imageUrl) : own;
     const response = await fetch("/api/catalog/pdf", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

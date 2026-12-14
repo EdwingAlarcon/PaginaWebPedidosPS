@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import { ACCESSORY_CATEGORY, isAccessory, type AccessoryRow } from "@/lib/accessories";
 import { businessToday } from "@/lib/date";
 import { fetchAllPages } from "@/lib/paginate";
 import { normalizeCustomerFields, normalizeOrderDraft, normalizeProductCode, normalizeProductCodePatch } from "@/lib/normalize";
@@ -23,6 +24,8 @@ export type BusinessStore = {
   saveProductCode(code: Omit<ProductCode, "id" | "createdAt" | "updatedAt">): Promise<ProductCode>;
   updateProductCode(id: string, patch: ProductCodePatch): Promise<ProductCode>;
   deleteProductCode(id: string): Promise<void>;
+  /** Carga mensual del proveedor: escribe las filas y retira solo accesorios. */
+  replaceAccessories(rows: AccessoryRow[], removeIds: string[]): Promise<void>;
 };
 
 type CustomerRow = {
@@ -548,6 +551,25 @@ function createLocalBusinessStore(): BusinessStore {
       const products = readStorage<ProductCode[]>(storageKeys.productCodes, []);
       writeStorage(storageKeys.productCodes, products.filter((item) => item.id !== id));
     },
+    async replaceAccessories(rows, removeIds) {
+      const now = new Date().toISOString();
+      const current = readStorage<ProductCode[]>(storageKeys.productCodes, []);
+      const byCode = new Map(current.map((item) => [item.code, item]));
+      for (const row of rows) {
+        const previous = byCode.get(row.code);
+        byCode.set(row.code, {
+          id: previous?.id ?? crypto.randomUUID(),
+          ...row,
+          category: ACCESSORY_CATEGORY,
+          supplierPrice: previous?.supplierPrice ?? 0,
+          imageUrl: previous?.imageUrl ?? null,
+          createdAt: previous?.createdAt ?? now,
+          updatedAt: now,
+        });
+      }
+      const removed = new Set(removeIds);
+      writeStorage(storageKeys.productCodes, [...byCode.values()].filter((item) => !(removed.has(item.id) && isAccessory(item))));
+    },
   };
 }
 
@@ -729,6 +751,25 @@ function createSupabaseBusinessStore(): BusinessStore | null {
     async deleteProductCode(id) {
       const { error } = await supabase.from("product_codes").delete().eq("id", id);
       if (error) throw error;
+    },
+    async replaceAccessories(rows, removeIds) {
+      // Primero se escribe y luego se retira: si algo falla a la mitad no se pierde nada.
+      if (rows.length > 0) {
+        const { error } = await supabase.from("product_codes").upsert(
+          rows.map((row) => ({ code: row.code, product_name: row.productName, category: ACCESSORY_CATEGORY, unit_price: row.unitPrice, updated_at: new Date().toISOString() })),
+          { onConflict: "code" },
+        );
+        if (error) throw error;
+      }
+      // Por tandas para no exceder el largo de la URL. El filtro de categoria impide borrar perfumes.
+      for (let start = 0; start < removeIds.length; start += 100) {
+        const { error } = await supabase
+          .from("product_codes")
+          .delete()
+          .in("id", removeIds.slice(start, start + 100))
+          .eq("category", ACCESSORY_CATEGORY);
+        if (error) throw error;
+      }
     },
   };
 }

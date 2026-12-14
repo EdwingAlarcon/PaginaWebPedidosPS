@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { isAccessory } from "@/lib/accessories";
 import { getBusinessStore } from "@/lib/business-store";
 import { formatCop } from "@/lib/format";
 import type { ProductCode } from "@/lib/business-types";
@@ -9,6 +10,7 @@ import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Button, IconButton } from "@/components/ui/button";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { AccessoryImport } from "@/components/accessory-import";
 import { ProductCodeEditForm } from "@/components/product-code-edit-form";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/components/ui/toast";
@@ -20,7 +22,11 @@ export function ProductCodesTable() {
   const [creating, setCreating] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<ProductCode | null>(null);
   const [working, setWorking] = useState(false);
+  const [view, setView] = useState<"perfumes" | "accessories">("perfumes");
   const toast = useToast();
+
+  const accessories = products.filter(isAccessory);
+  const perfumes = products.filter((product) => !isAccessory(product));
 
   useEffect(() => {
     refresh().finally(() => setLoading(false));
@@ -102,9 +108,19 @@ export function ProductCodesTable() {
 
   return (
     <>
+      <div className="mb-3 mt-4 flex gap-2" role="group" aria-label="Tipo de catálogo">
+        <Button size="sm" variant={view === "perfumes" ? "primary" : "secondary"} aria-pressed={view === "perfumes"} onClick={() => setView("perfumes")}>
+          Perfumes ({perfumes.length})
+        </Button>
+        <Button size="sm" variant={view === "accessories" ? "primary" : "secondary"} aria-pressed={view === "accessories"} onClick={() => setView("accessories")}>
+          Accesorios ({accessories.length})
+        </Button>
+      </div>
+      {view === "accessories" ? <AccessoryImport onImported={refresh} /> : null}
       <DataTable
+        key={view}
         columns={columns}
-        data={products}
+        data={view === "accessories" ? accessories : perfumes}
         getRowId={(product) => product.id}
         loading={loading}
         onRowClick={setEditing}

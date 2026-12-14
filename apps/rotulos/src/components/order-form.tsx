@@ -6,6 +6,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { ClipboardCheck, FilePlus2, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { createBlankOrderDraft, getBusinessStore } from "@/lib/business-store";
 import { getInventoryStore } from "@/lib/inventory-store";
+import { useCodeAutofill } from "@/lib/code-autofill";
 import { ALL_CATEGORIES, catalogFilterOptions, matchesCategoryFilter } from "@/lib/catalog-filter";
 import { CatalogCategorySelect } from "@/components/catalog-category-select";
 import { PAYMENT_METHODS } from "@/lib/business-types";
@@ -189,8 +190,7 @@ export function OrderForm() {
     }));
   }
 
-  function handleProductCodeChange(index: number, code: string) {
-    setItem(index, "productCode", code);
+  function fillFromCode(index: number, code: string) {
     const key = code.trim().toUpperCase();
     if (!key) return;
     const productMatch = products.find((product) => product.sku.trim().toUpperCase() === key);
@@ -211,6 +211,8 @@ export function OrderForm() {
       ),
     }));
   }
+
+  const codeFieldProps = useCodeAutofill((index, code) => setItem(index, "productCode", code), fillFromCode);
 
   function addItem() {
     setDraft((current) => ({
@@ -404,7 +406,7 @@ export function OrderForm() {
                   <Input
                     list={codeListId}
                     value={item.productCode}
-                    onChange={(event) => handleProductCodeChange(index, event.target.value)}
+                    {...codeFieldProps(index)}
                   />
                 </FormField>
                 <FormField label="Producto" className="col-span-2 sm:col-span-2">

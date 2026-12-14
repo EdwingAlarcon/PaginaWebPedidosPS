@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { getBusinessStore } from "@/lib/business-store";
 import { getInventoryStore } from "@/lib/inventory-store";
+import { useCodeAutofill } from "@/lib/code-autofill";
 import { ALL_CATEGORIES, catalogFilterOptions, matchesCategoryFilter } from "@/lib/catalog-filter";
 import { CatalogCategorySelect } from "@/components/catalog-category-select";
 import type { OrderDraft, OrderItem, OrderRecord, ProductCode } from "@/lib/business-types";
@@ -234,8 +235,7 @@ export function OrderEditForm({ order, onSaved, onCancel, onDirtyChange }: Order
     }));
   }
 
-  function handleProductCodeChange(index: number, code: string) {
-    setItem(index, "productCode", code);
+  function fillFromCode(index: number, code: string) {
     const key = code.trim().toUpperCase();
     if (!key) return;
     const productMatch = products.find((product) => product.sku.trim().toUpperCase() === key);
@@ -257,6 +257,8 @@ export function OrderEditForm({ order, onSaved, onCancel, onDirtyChange }: Order
       ),
     }));
   }
+
+  const codeFieldProps = useCodeAutofill((index, code) => setItem(index, "productCode", code), fillFromCode);
 
   function addItem() {
     setValue((current) => ({ ...current, items: [...current.items, createEditableOrderItem()] }));
@@ -403,7 +405,7 @@ export function OrderEditForm({ order, onSaved, onCancel, onDirtyChange }: Order
                 <Input
                   list={codeListId}
                   value={item.productCode}
-                  onChange={(event) => handleProductCodeChange(index, event.target.value)}
+                  {...codeFieldProps(index)}
                 />
               </FormField>
               <FormField label="Producto" error={errors[`items.${index}.productName`]} className="col-span-2 sm:col-span-2">
