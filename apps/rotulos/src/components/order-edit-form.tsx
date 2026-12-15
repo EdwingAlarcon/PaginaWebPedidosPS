@@ -5,6 +5,8 @@ import type { FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { getBusinessStore } from "@/lib/business-store";
 import { getInventoryStore } from "@/lib/inventory-store";
+import { ACCESSORY_CATEGORY, isAccessory } from "@/lib/accessories";
+import { ProductSearchInput, type ProductOption } from "@/components/product-search-input";
 import { useCodeAutofill } from "@/lib/code-autofill";
 import { ALL_CATEGORIES, catalogFilterOptions, matchesCategoryFilter } from "@/lib/catalog-filter";
 import { CatalogCategorySelect } from "@/components/catalog-category-select";
@@ -42,19 +44,6 @@ const ADJUSTMENT_REASONS = [
 
 function normalizeName(value: string): string {
   return value.trim().replace(/\s+/g, " ").toUpperCase();
-}
-
-function uniqueProductNameOptions(products: Product[], productCodes: ProductCode[]): string[] {
-  const byName = new Map<string, string>();
-  for (const product of products) {
-    const key = normalizeName(product.name);
-    if (key) byName.set(key, product.name);
-  }
-  for (const code of productCodes) {
-    const key = normalizeName(code.productName);
-    if (key && !byName.has(key)) byName.set(key, code.productName);
-  }
-  return [...byName.values()].sort((a, b) => a.localeCompare(b, "es"));
 }
 
 function createEditableOrderItem(): OrderItem {
@@ -166,8 +155,6 @@ export function OrderEditForm({ order, onSaved, onCancel, onDirtyChange }: Order
   const [status, setStatus] = useState<{ tone: "success" | "danger"; message: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
-  const productListId = useId();
-  const codeListId = useId();
   const dirty = JSON.stringify(value) !== JSON.stringify(initialValue);
   const changedItems = itemsChanged(value.items, initialValue.items);
   const reasonRequired = moneyFieldsChanged(value, initialValue) && (changedItems || order.status === "completed");
@@ -185,8 +172,11 @@ export function OrderEditForm({ order, onSaved, onCancel, onDirtyChange }: Order
     () => products.filter((product) => matchesCategoryFilter(product.category, categoryFilter)),
     [products, categoryFilter],
   );
-  const productNameOptions = useMemo(
-    () => uniqueProductNameOptions(filteredProducts, filteredProductCodes),
+  const productOptions = useMemo<ProductOption[]>(
+    () => [
+      ...filteredProducts.map((product) => ({ key: product.id, code: product.sku, name: product.name, unitPrice: product.unitPrice })),
+      ...filteredProductCodes.map((entry) => ({ key: entry.id, code: entry.code, name: entry.productName, unitPrice: entry.unitPrice })),
+    ],
     [filteredProducts, filteredProductCodes],
   );
 
@@ -195,7 +185,11 @@ export function OrderEditForm({ order, onSaved, onCancel, onDirtyChange }: Order
   }, [dirty, onDirtyChange]);
 
   useEffect(() => {
-    getBusinessStore().listProductCodes().then(setProductCodes).catch(() => setProductCodes([]));
+    getBusinessStore().listProductCodes().then((codes) => {
+      setProductCodes(codes);
+      // Casi todos los pedidos son de accesorios; el selector permite cambiarlo.
+      if (codes.some(isAccessory)) setCategoryFilter(ACCESSORY_CATEGORY);
+    }).catch(() => setProductCodes([]));
     getInventoryStore().listProducts().then(setProducts).catch(() => setProducts([]));
   }, []);
 
@@ -256,6 +250,13 @@ export function OrderEditForm({ order, onSaved, onCancel, onDirtyChange }: Order
           : item,
       ),
     }));
+  }
+
+  // Por codigo: elegir por nombre tomaba el primero cuando habia dos iguales.
+  function selectProduct(index: number, option: ProductOption) {
+    if (!option.code) return handleProductNameChange(index, option.name);
+    setItem(index, "productCode", option.code);
+    fillFromCode(index, option.code);
   }
 
   const codeFieldProps = useCodeAutofill((index, code) => setItem(index, "productCode", code), fillFromCode);
@@ -393,26 +394,21 @@ export function OrderEditForm({ order, onSaved, onCancel, onDirtyChange }: Order
           <CatalogCategorySelect value={categoryFilter} options={categoryOptions} onChange={setCategoryFilter} />
         </div>
         {errors.items ? <p className="mt-2 text-xs font-medium text-danger">{errors.items}</p> : null}
-        <datalist id={codeListId}>
-          {filteredProductCodes.map((entry) => (
-            <option key={entry.code} value={entry.code} label={entry.productName} />
-          ))}
-        </datalist>
         <div className="mt-4 flex flex-col gap-3">
           {value.items.map((item, index) => (
             <div key={item.id} className="grid grid-cols-2 gap-3 rounded-md border border-border p-3 sm:grid-cols-6 sm:items-end">
               <FormField label="Codigo" className="sm:col-span-1">
                 <Input
-                  list={codeListId}
                   value={item.productCode}
                   {...codeFieldProps(index)}
                 />
               </FormField>
               <FormField label="Producto" error={errors[`items.${index}.productName`]} className="col-span-2 sm:col-span-2">
-                <Input
-                  list={productListId}
+                <ProductSearchInput
                   value={item.productName}
-                  onChange={(event) => handleProductNameChange(index, event.target.value)}
+                  options={productOptions}
+                  onChange={(name) => handleProductNameChange(index, name)}
+                  onSelect={(option) => selectProduct(index, option)}
                 />
               </FormField>
               <FormField label="Cantidad" error={errors[`items.${index}.quantity`]} className="sm:col-span-1">
@@ -435,11 +431,6 @@ export function OrderEditForm({ order, onSaved, onCancel, onDirtyChange }: Order
             </div>
           ))}
         </div>
-        <datalist id={productListId}>
-          {productNameOptions.map((productName) => (
-            <option key={productName} value={productName} />
-          ))}
-        </datalist>
         <Button type="button" variant="secondary" size="sm" className="mt-3" onClick={addItem}>
           <Plus className="size-4" aria-hidden="true" />
           Agregar producto

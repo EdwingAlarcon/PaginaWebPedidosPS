@@ -6,6 +6,9 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { ClipboardCheck, FilePlus2, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { createBlankOrderDraft, getBusinessStore } from "@/lib/business-store";
 import { getInventoryStore } from "@/lib/inventory-store";
+import { ACCESSORY_CATEGORY, isAccessory } from "@/lib/accessories";
+import { CodeListImport, type CodeListLine } from "@/components/code-list-import";
+import { ProductSearchInput, type ProductOption } from "@/components/product-search-input";
 import { useCodeAutofill } from "@/lib/code-autofill";
 import { ALL_CATEGORIES, catalogFilterOptions, matchesCategoryFilter } from "@/lib/catalog-filter";
 import { CatalogCategorySelect } from "@/components/catalog-category-select";
@@ -58,19 +61,6 @@ function uniqueCustomerOptions(customers: Customer[]): Customer[] {
   return [...byName.values()].sort((a, b) => a.fullName.localeCompare(b.fullName, "es"));
 }
 
-function uniqueProductNameOptions(products: Product[], productCodes: ProductCode[]): string[] {
-  const byName = new Map<string, string>();
-  for (const product of products) {
-    const key = normalizeName(product.name);
-    if (key) byName.set(key, product.name);
-  }
-  for (const code of productCodes) {
-    const key = normalizeName(code.productName);
-    if (key && !byName.has(key)) byName.set(key, code.productName);
-  }
-  return [...byName.values()].sort((a, b) => a.localeCompare(b, "es"));
-}
-
 export function OrderForm() {
   const [draft, setDraft] = useState<OrderDraft>(() => createBlankOrderDraft());
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -84,12 +74,14 @@ export function OrderForm() {
   const [initialPaymentMethod, setInitialPaymentMethod] = useState<PaymentMethod>("efectivo");
   const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
   const customerListId = useId();
-  const productListId = useId();
-  const codeListId = useId();
 
   useEffect(() => {
     getBusinessStore().listCustomers().then(setCustomers).catch(() => setCustomers([]));
-    getBusinessStore().listProductCodes().then(setProductCodes).catch(() => setProductCodes([]));
+    getBusinessStore().listProductCodes().then((codes) => {
+      setProductCodes(codes);
+      // Casi todos los pedidos son de accesorios; el selector permite cambiarlo.
+      if (codes.some(isAccessory)) setCategoryFilter(ACCESSORY_CATEGORY);
+    }).catch(() => setProductCodes([]));
     getInventoryStore().listProducts().then(setProducts).catch(() => setProducts([]));
   }, []);
 
@@ -119,8 +111,11 @@ export function OrderForm() {
     () => products.filter((product) => matchesCategoryFilter(product.category, categoryFilter)),
     [products, categoryFilter],
   );
-  const productNameOptions = useMemo(
-    () => uniqueProductNameOptions(filteredProducts, filteredProductCodes),
+  const productOptions = useMemo<ProductOption[]>(
+    () => [
+      ...filteredProducts.map((product) => ({ key: product.id, code: product.sku, name: product.name, unitPrice: product.unitPrice })),
+      ...filteredProductCodes.map((entry) => ({ key: entry.id, code: entry.code, name: entry.productName, unitPrice: entry.unitPrice })),
+    ],
     [filteredProducts, filteredProductCodes],
   );
 
@@ -212,7 +207,36 @@ export function OrderForm() {
     }));
   }
 
+  // Por codigo: elegir por nombre tomaba el primero cuando habia dos iguales.
+  function selectProduct(index: number, option: ProductOption) {
+    if (!option.code) return handleProductNameChange(index, option.name);
+    setItem(index, "productCode", option.code);
+    fillFromCode(index, option.code);
+  }
+
+  function isKnownCode(code: string): boolean {
+    const key = code.trim().toUpperCase();
+    return productCodes.some((entry) => entry.code.trim().toUpperCase() === key) || products.some((product) => product.sku.trim().toUpperCase() === key);
+  }
+
   const codeFieldProps = useCodeAutofill((index, code) => setItem(index, "productCode", code), fillFromCode);
+
+  function addCodeList(lines: CodeListLine[]) {
+    setDraft((current) => ({
+      ...current,
+      items: [
+        ...current.items.filter((item) => item.productName.trim() || item.productCode.trim()),
+        ...lines.map(({ product, quantity }) => ({
+          productId: null,
+          productCode: product.code,
+          productName: product.productName,
+          category: product.category,
+          quantity,
+          unitPrice: product.unitPrice,
+        })),
+      ],
+    }));
+  }
 
   function addItem() {
     setDraft((current) => ({
@@ -236,6 +260,9 @@ export function OrderForm() {
     const itemsWithName = draft.items.filter((item) => item.productName.trim());
     if (itemsWithName.length === 0) {
       nextErrors.items = "Agrega al menos un producto.";
+    } else if (draft.items.some((item) => item.productCode.trim() && !item.productName.trim())) {
+      // Antes esas lineas se descartaban al guardar sin avisar.
+      nextErrors.items = "Hay un código sin producto. Complétalo o quita la línea.";
     } else if (itemsWithName.some((item) => !Number.isFinite(item.quantity) || item.quantity <= 0)) {
       nextErrors.items = "La cantidad de cada producto debe ser mayor a cero.";
     }
@@ -385,16 +412,6 @@ export function OrderForm() {
             </p>
           ) : null}
 
-          <datalist id={productListId}>
-            {productNameOptions.map((productName) => (
-              <option key={productName} value={productName} />
-            ))}
-          </datalist>
-          <datalist id={codeListId}>
-            {filteredProductCodes.map((entry) => (
-              <option key={entry.code} value={entry.code} label={entry.productName} />
-            ))}
-          </datalist>
 
           <div className="mt-4 flex flex-col gap-3">
             {draft.items.map((item, index) => (
@@ -402,18 +419,22 @@ export function OrderForm() {
                 key={index}
                 className="grid grid-cols-2 gap-3 rounded-md border border-border p-3 sm:grid-cols-6 sm:items-end"
               >
-                <FormField label="Codigo" className="sm:col-span-1">
+                <FormField
+                  label="Codigo"
+                  className="sm:col-span-1"
+                  hint={item.productCode && !item.productName && !isKnownCode(item.productCode) ? "No está en el catálogo" : undefined}
+                >
                   <Input
-                    list={codeListId}
                     value={item.productCode}
                     {...codeFieldProps(index)}
                   />
                 </FormField>
                 <FormField label="Producto" className="col-span-2 sm:col-span-2">
-                  <Input
-                    list={productListId}
+                  <ProductSearchInput
                     value={item.productName}
-                    onChange={(event) => handleProductNameChange(index, event.target.value)}
+                    options={productOptions}
+                    onChange={(name) => handleProductNameChange(index, name)}
+                    onSelect={(option) => selectProduct(index, option)}
                   />
                 </FormField>
                 <FormField
@@ -453,6 +474,7 @@ export function OrderForm() {
             <Plus className="size-4" aria-hidden="true" />
             Agregar producto
           </Button>
+          <CodeListImport products={productCodes} onAdd={addCodeList} />
         </Card>
 
         <Card>

@@ -53,7 +53,7 @@ describe("importacion de accesorios", () => {
     await getBusinessStore().replaceAccessories([{ code: "J10-3", productName: "JUEGO TRES", unitPrice: 7000 }], []);
     const user = userEvent.setup();
     render(<ToastProvider><OrderForm /></ToastProvider>);
-    await waitFor(() => expect(document.querySelector('option[value="J10-3"]')).not.toBeNull());
+    await waitFor(() => expect(screen.getByRole("option", { name: "Accesorios celeste" })).toBeInTheDocument());
 
     await user.type(screen.getByLabelText("Codigo"), "J10-32");
     await user.tab();

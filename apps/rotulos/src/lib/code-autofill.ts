@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent, type FocusEvent } from "react";
+import { useRef, type ChangeEvent, type FocusEvent, type KeyboardEvent } from "react";
 
 // Autocompletar por codigo letra por letra es peligroso: al escribir "J10-32" se
 // pasa por "J10-3" y, si "J10-32" no existe, quedaban el producto y el precio de
@@ -18,6 +18,12 @@ export function useCodeAutofill(setCode: (index: number, code: string) => void, 
     onChange: (event: ChangeEvent<HTMLInputElement>) => {
       setCode(index, event.target.value);
       if (!isTyping(event)) fill(index, event.target.value);
+    },
+    // Enter completa la linea; sin esto guardaba el pedido antes de autocompletar.
+    onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      fill(index, event.currentTarget.value);
     },
     // Solo si cambio: volver a pasar por el campo no pisa un precio corregido a mano.
     onBlur: (event: FocusEvent<HTMLInputElement>) => {
