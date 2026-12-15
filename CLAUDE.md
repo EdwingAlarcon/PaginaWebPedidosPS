@@ -179,6 +179,14 @@ explicitamente si no pudiste probar con sesion autenticada).
 
 ## Estado operativo reciente
 
+- 2026-12-15: pentest manual sin hallazgos explotables (ver `NEXT_STEPS.md`).
+  Corregido: formulas de Excel en `/api/export`, dependencias de desarrollo
+  vulnerables, segunda barrera en las RPC `security definer` (migracion
+  `202612150001_rpc_check_allowlist.sql`, **pendiente de aplicar a mano**) y
+  gestion de `allowed_users` limitada a `bdp_usf@hotmail.com`. Decision: no
+  agregar rate limiting (Vercel ya mitiga, login es OAuth sin contrasena
+  propia, desproporcionado para el tamano actual de la app).
+
 - 2026-11-25: `202611250001_update_order_integrity.sql` **aplicada en producción**: `update_order` bloquea la
   fila, un pedido cancelado no mueve stock y reactivarlo lo vuelve a descontar; la base rechaza precio,
   descuento y envío negativos.
