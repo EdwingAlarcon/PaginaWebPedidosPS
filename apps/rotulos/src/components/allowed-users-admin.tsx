@@ -10,18 +10,19 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 
 type AllowedUser = { email: string; created_at: string };
-type AllowedUsersResponse = { users: AllowedUser[]; currentUserEmail: string | null } | null;
+type AllowedUsersResponse = { users: AllowedUser[]; currentUserEmail: string | null; isOwner: boolean } | null;
 
 async function fetchAllowedUsers(): Promise<AllowedUsersResponse> {
   const response = await fetch("/api/allowed-users");
   if (!response.ok) return null;
   const body = await response.json();
-  return { users: body.users ?? [], currentUserEmail: body.currentUserEmail ?? null };
+  return { users: body.users ?? [], currentUserEmail: body.currentUserEmail ?? null, isOwner: Boolean(body.isOwner) };
 }
 
 export function AllowedUsersAdmin() {
   const [users, setUsers] = useState<AllowedUser[]>([]);
   const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(null);
+  const [isOwner, setIsOwner] = useState(false);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
   const [adding, setAdding] = useState(false);
@@ -38,6 +39,7 @@ export function AllowedUsersAdmin() {
       } else {
         setUsers(result.users);
         setCurrentUserEmail(result.currentUserEmail);
+        setIsOwner(result.isOwner);
       }
       setLoading(false);
     });
@@ -51,6 +53,7 @@ export function AllowedUsersAdmin() {
     if (result) {
       setUsers(result.users);
       setCurrentUserEmail(result.currentUserEmail);
+      setIsOwner(result.isOwner);
     }
   }
 
@@ -64,7 +67,7 @@ export function AllowedUsersAdmin() {
         body: JSON.stringify({ email: email.trim() }),
       });
       if (!response.ok) {
-        toast.push({ variant: "danger", title: "No se pudo agregar el correo. Revisa el formato." });
+        toast.push({ variant: "danger", title: response.status === 403 ? "Solo el administrador puede agregar usuarios." : "No se pudo agregar el correo. Revisa el formato." });
         return;
       }
       setEmail("");
@@ -80,7 +83,7 @@ export function AllowedUsersAdmin() {
     try {
       const response = await fetch(`/api/allowed-users?email=${encodeURIComponent(target)}`, { method: "DELETE" });
       if (!response.ok) {
-        toast.push({ variant: "danger", title: "No se pudo eliminar el usuario." });
+        toast.push({ variant: "danger", title: response.status === 403 ? "Solo el administrador puede eliminar usuarios." : "No se pudo eliminar el usuario." });
         return;
       }
       toast.push({ variant: "success", title: "Usuario eliminado." });
@@ -100,6 +103,7 @@ export function AllowedUsersAdmin() {
         </p>
       </div>
 
+      {isOwner ? (
       <form
         className="flex items-end gap-2"
         onSubmit={(event) => {
@@ -120,6 +124,8 @@ export function AllowedUsersAdmin() {
         </Button>
       </form>
 
+      ) : null}
+
       {loading ? (
         <p className="text-sm text-foreground-muted">Cargando...</p>
       ) : (
@@ -127,7 +133,7 @@ export function AllowedUsersAdmin() {
           {users.map((user) => (
             <li key={user.email} className="flex items-center justify-between gap-3 py-2">
               <span className="text-sm text-foreground">{user.email}</span>
-              {user.email !== currentUserEmail ? (
+              {isOwner && user.email !== currentUserEmail ? (
                 <Button
                   type="button"
                   variant="ghost"

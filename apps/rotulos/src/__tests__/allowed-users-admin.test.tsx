@@ -17,20 +17,22 @@ function renderWithToast() {
   );
 }
 
-function mockBackend(initialUsers: AllowedUserRow[], currentUserEmail: string) {
+function mockBackend(initialUsers: AllowedUserRow[], currentUserEmail: string, isOwner = true) {
   const users = [...initialUsers];
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input);
     const method = init?.method ?? "GET";
     if (method === "GET") {
-      return jsonResponse({ users, currentUserEmail });
+      return jsonResponse({ users, currentUserEmail, isOwner });
     }
     if (method === "POST") {
+      if (!isOwner) return jsonResponse({ error: "forbidden" }, 403);
       const { email } = JSON.parse(String(init?.body));
       users.push({ email, created_at: "2026-07-27T00:00:00Z" });
       return jsonResponse({ email });
     }
     if (method === "DELETE") {
+      if (!isOwner) return jsonResponse({ error: "forbidden" }, 403);
       const email = decodeURIComponent(new URL(url, "http://localhost").search.slice("?email=".length));
       const index = users.findIndex((user) => user.email === email);
       if (index >= 0) users.splice(index, 1);
@@ -96,5 +98,22 @@ describe("AllowedUsersAdmin", () => {
     fireEvent.click(confirmButtons[confirmButtons.length - 1]);
 
     await waitFor(() => expect(screen.queryByText("gerente@example.com")).not.toBeInTheDocument());
+  });
+
+  it("oculta agregar y eliminar cuando la cuenta no es la administradora", async () => {
+    mockBackend(
+      [
+        { email: "bdp_usf@hotmail.com", created_at: "2026-07-17T00:00:00Z" },
+        { email: "gerente@example.com", created_at: "2026-07-18T00:00:00Z" },
+      ],
+      "gerente@example.com",
+      false,
+    );
+
+    renderWithToast();
+
+    await screen.findByText("gerente@example.com");
+    expect(screen.queryByRole("button", { name: "Agregar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Eliminar" })).not.toBeInTheDocument();
   });
 });

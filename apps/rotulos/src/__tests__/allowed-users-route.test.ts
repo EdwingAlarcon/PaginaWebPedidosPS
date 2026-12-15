@@ -32,7 +32,7 @@ describe("GET /api/allowed-users", () => {
 
   it("lista los usuarios permitidos con sesion valida", async () => {
     vi.doMock("@/lib/require-session", () => ({
-      requireSession: vi.fn(async () => ({ userId: "u1", email: "edwing@example.com" })),
+      requireSession: vi.fn(async () => ({ userId: "u1", email: "bdp_usf@hotmail.com" })),
     }));
     const supabase = mockServiceClient({
       selectResult: { data: [{ email: "edwing@example.com", created_at: "2026-07-17" }], error: null },
@@ -45,13 +45,14 @@ describe("GET /api/allowed-users", () => {
 
     expect(response.status).toBe(200);
     expect(body.users).toEqual([{ email: "edwing@example.com", created_at: "2026-07-17" }]);
+    expect(body.isOwner).toBe(true);
   });
 });
 
 describe("POST /api/allowed-users", () => {
   it("agrega un email valido, normalizado a minuscula", async () => {
     vi.doMock("@/lib/require-session", () => ({
-      requireSession: vi.fn(async () => ({ userId: "u1", email: "edwing@example.com" })),
+      requireSession: vi.fn(async () => ({ userId: "u1", email: "bdp_usf@hotmail.com" })),
     }));
     const supabase = mockServiceClient();
     vi.doMock("@/lib/supabase/server", () => ({ createServiceClient: vi.fn(() => supabase) }));
@@ -71,7 +72,7 @@ describe("POST /api/allowed-users", () => {
 
   it("rechaza un email con formato invalido", async () => {
     vi.doMock("@/lib/require-session", () => ({
-      requireSession: vi.fn(async () => ({ userId: "u1", email: "edwing@example.com" })),
+      requireSession: vi.fn(async () => ({ userId: "u1", email: "bdp_usf@hotmail.com" })),
     }));
     const { POST } = await import("@/app/api/allowed-users/route");
 
@@ -88,7 +89,7 @@ describe("POST /api/allowed-users", () => {
 describe("DELETE /api/allowed-users", () => {
   it("elimina un email que no es el propio", async () => {
     vi.doMock("@/lib/require-session", () => ({
-      requireSession: vi.fn(async () => ({ userId: "u1", email: "edwing@example.com" })),
+      requireSession: vi.fn(async () => ({ userId: "u1", email: "bdp_usf@hotmail.com" })),
     }));
     const supabase = mockServiceClient();
     vi.doMock("@/lib/supabase/server", () => ({ createServiceClient: vi.fn(() => supabase) }));
@@ -103,15 +104,27 @@ describe("DELETE /api/allowed-users", () => {
 
   it("rechaza que un usuario se elimine a si mismo", async () => {
     vi.doMock("@/lib/require-session", () => ({
-      requireSession: vi.fn(async () => ({ userId: "u1", email: "edwing@example.com" })),
+      requireSession: vi.fn(async () => ({ userId: "u1", email: "bdp_usf@hotmail.com" })),
     }));
     const { DELETE } = await import("@/app/api/allowed-users/route");
 
-    const request = new NextRequest("http://localhost/api/allowed-users?email=edwing@example.com", { method: "DELETE" });
+    const request = new NextRequest("http://localhost/api/allowed-users?email=bdp_usf@hotmail.com", { method: "DELETE" });
     const response = await DELETE(request);
     const body = await response.json();
 
     expect(response.status).toBe(400);
     expect(body.error).toBe("cannot_remove_self");
+  });
+
+  it("rechaza que una cuenta que no es la administradora elimine usuarios", async () => {
+    vi.doMock("@/lib/require-session", () => ({
+      requireSession: vi.fn(async () => ({ userId: "u2", email: "gerente@example.com" })),
+    }));
+    const { DELETE } = await import("@/app/api/allowed-users/route");
+
+    const request = new NextRequest("http://localhost/api/allowed-users?email=otro@example.com", { method: "DELETE" });
+    const response = await DELETE(request);
+
+    expect(response.status).toBe(403);
   });
 });
