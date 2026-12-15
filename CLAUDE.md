@@ -182,7 +182,7 @@ explicitamente si no pudiste probar con sesion autenticada).
 - 2026-12-15: pentest manual sin hallazgos explotables (ver `NEXT_STEPS.md`).
   Corregido: formulas de Excel en `/api/export`, dependencias de desarrollo
   vulnerables, segunda barrera en las RPC `security definer` (migracion
-  `202612150001_rpc_check_allowlist.sql`, **pendiente de aplicar a mano**) y
+  `202612150001_rpc_check_allowlist.sql`, **aplicada en produccion el 2026-12-15**) y
   gestion de `allowed_users` limitada a `bdp_usf@hotmail.com`. Decision: no
   agregar rate limiting (Vercel ya mitiga, login es OAuth sin contrasena
   propia, desproporcionado para el tamano actual de la app).

@@ -52,7 +52,7 @@ reales desde agosto de 2026.
 Se intento entrar sin sesion, falsificar tokens y leer la base con la clave
 publica: todo bloqueado. Se corrigieron formulas de Excel en export CSV,
 dependencias de desarrollo vulnerables, una segunda barrera en las RPC
-(`202612150001_rpc_check_allowlist.sql`, pendiente de aplicar a mano) y se
+(`202612150001_rpc_check_allowlist.sql`, **aplicada en produccion el 2026-12-15**) y se
 limito la gestion de `allowed_users` a `bdp_usf@hotmail.com`.
 
 **Limitacion de tasa (login, export, restore): decision de no implementar
