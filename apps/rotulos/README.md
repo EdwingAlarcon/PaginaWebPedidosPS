@@ -174,7 +174,7 @@ restaurar), descargar uno a mano:
 
 El plan de Supabase es Free, sin point-in-time recovery: estos backups son
 el único respaldo. La restauración desde `Configuración` cubre solo
-`customers`, `labels`, `settings` y `order_payments`, con vista previa y
+`customers`, `product_codes`, `labels`, `settings` y `order_payments`, con vista previa y
 confirmación escrita.
 
 ## Pendientes

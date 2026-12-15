@@ -96,8 +96,8 @@ reales desde agosto de 2026.
   emojis).
 - **Excel "REFERENCIAS"**: el importador es manual e idempotente
   (`npm run import:excel -- <ruta.xlsx> [--commit]`). No automatizarlo.
-- **Restauración de backups**: solo `customers`, `labels`, `settings` y
-  `order_payments`, con preview, backup previo y confirmación escrita. Nada
+- **Restauración de backups**: solo `customers`, `product_codes` (desde
+  2026-12-14), `labels`, `settings` y `order_payments`, con preview, backup previo y confirmación escrita. Nada
   automático ni masivo.
 - **Marca v2.0**: morado `#6E1593`, logo original intacto, portadas de
   perfumes del catálogo tal cual. Ver `docs/brand/BRAND.md`.

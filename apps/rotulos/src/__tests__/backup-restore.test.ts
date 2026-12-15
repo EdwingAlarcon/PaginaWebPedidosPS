@@ -44,7 +44,7 @@ describe("backup restore helpers", () => {
       }),
     );
 
-    expect(plan.restorableTables).toEqual(["customers", "labels", "settings", "orderPayments"]);
+    expect(plan.restorableTables).toEqual(["customers", "productCodes", "labels", "settings", "orderPayments"]);
     expect(plan.unsupportedTables).toContain("orders");
     expect(plan.report.tables.customers.missing).toEqual([{ key: "customer-1" }]);
     expect(plan.report.tables.settings.changed).toEqual([{ key: "theme" }]);
@@ -68,6 +68,17 @@ describe("backup restore helpers", () => {
 
     expect(plan.restorableTables).toContain("orderPayments");
     expect(plan.report.tables.orderPayments.missing).toEqual([{ key: "payment-1" }]);
+  });
+
+  it("restores changed or missing catalog products", () => {
+    const plan = buildRestorePlan(
+      snapshot({ productCodes: [{ id: "p1", code: "PS-H-001", unit_price: 90000 }, { id: "p2", code: "PS-H-002" }] }),
+      snapshot({ productCodes: [{ id: "p1", code: "PS-H-001", unit_price: 1000 }] }),
+    );
+
+    expect(plan.report.tables.productCodes.changed).toEqual([{ key: "p1" }]);
+    expect(plan.report.tables.productCodes.missing).toEqual([{ key: "p2" }]);
+    expect(plan.unsupportedTables).not.toContain("productCodes");
   });
 
   it("normalizes selected changes and sorts them by restore order", () => {

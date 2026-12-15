@@ -5,6 +5,7 @@ import { FileJson, GitCompare, RotateCcw, ShieldCheck } from "lucide-react";
 import { compareBackupSnapshots, type BackupCompareReport } from "@/lib/backup-compare";
 import type { FullBackupPayload } from "@/lib/backup";
 import { RESTORABLE_TABLES, type RestoreAction, type RestoreSelection } from "@/lib/backup-restore";
+import { isAccessory } from "@/lib/accessories";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -22,6 +23,8 @@ function restoreCandidates(report: BackupCompareReport): RestoreSelection[] {
     ...report.tables[table].changed.map((row) => ({ table, key: row.key, action: "update_changed" as RestoreAction })),
   ]);
 }
+
+type CatalogRow = { id: string; code: string; product_name: string; category: string };
 
 export function BackupCompare() {
   const [file, setFile] = useState<File | null>(null);
@@ -130,6 +133,17 @@ export function BackupCompare() {
   const candidates = restoreReport ? restoreCandidates(restoreReport) : [];
   const selectedCount = selected.size;
 
+  // Las filas del catalogo se muestran por codigo y nombre: con solo el id no se pueden elegir.
+  const catalogRows = new Map(((backupPayload?.productCodes ?? []) as CatalogRow[]).map((row) => [row.id, row]));
+  const perfumeCandidates = candidates.filter((item) => {
+    const row = item.table === "productCodes" ? catalogRows.get(item.key) : undefined;
+    return row !== undefined && !isAccessory(row);
+  });
+
+  function selectAllPerfumes() {
+    setSelected((current) => new Set([...current, ...perfumeCandidates.map(selectionId)]));
+  }
+
   return (
     <div className="rounded-lg border border-dashed border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -196,23 +210,30 @@ export function BackupCompare() {
             <p className="text-sm font-medium text-foreground">Restauración controlada</p>
             <Badge variant={selectedCount > 0 ? "primary" : "neutral"}>{plural(selectedCount, "seleccionado")}</Badge>
           </div>
+          {perfumeCandidates.length > 0 ? (
+            <Button type="button" variant="secondary" size="sm" className="mt-2" onClick={selectAllPerfumes}>
+              Seleccionar los {perfumeCandidates.length} perfumes
+            </Button>
+          ) : null}
           {candidates.length === 0 ? (
             <p className="mt-2 text-xs text-foreground-muted">No hay filas restaurables en esta fase.</p>
           ) : (
             <div className="mt-2 max-h-52 overflow-auto rounded-md border border-border bg-surface">
               {candidates.map((item) => {
                 const id = selectionId(item);
+                const row = item.table === "productCodes" ? catalogRows.get(item.key) : undefined;
+                const description = row ? `${row.code} · ${row.product_name}` : item.key;
                 return (
                   <label key={id} className="flex min-h-10 items-center gap-3 border-b border-border px-3 py-2 text-sm last:border-b-0">
                     <input
                       type="checkbox"
                       className="size-4"
                       checked={selected.has(id)}
-                      aria-label={`Restaurar ${item.table} ${item.key}`}
+                      aria-label={`Restaurar ${item.table} ${description}`}
                       onChange={() => toggleSelection(item)}
                     />
                     <span className="min-w-24 font-medium text-foreground">{item.table}</span>
-                    <span className="flex-1 truncate text-foreground-muted">{item.key}</span>
+                    <span className="flex-1 truncate text-foreground-muted">{description}</span>
                     <Badge variant={item.action === "insert_missing" ? "danger" : "warning"}>
                       {item.action === "insert_missing" ? "faltante" : "cambiado"}
                     </Badge>

@@ -40,6 +40,7 @@ La recomendación grande post-importación quedó implementada en código el
   `src/lib/backup-restore.ts`). Backups previos a esa tabla (antes de
   `202609210001_create_order_payments.sql`) siguen siendo válidos: se tratan
   como tabla opcional en `validateFullBackupPayload`.
+- `product_codes` (catálogo) se sumó a la restauración controlada el 2026-12-14 (aprobado por Edwing).
 - **No implementar restauración automática/masiva de JSON** sin aprobación
   nueva de Edwing; pedidos, líneas, inventario y borrados siguen fuera de
   alcance.

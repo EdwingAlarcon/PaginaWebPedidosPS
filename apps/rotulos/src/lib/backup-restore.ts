@@ -35,10 +35,11 @@ export const RESTORE_TABLE_ORDER: BackupTableName[] = [
   "settings",
 ];
 
-export const RESTORABLE_TABLES = ["customers", "labels", "settings", "orderPayments"] as const satisfies readonly BackupTableName[];
+export const RESTORABLE_TABLES = ["customers", "productCodes", "labels", "settings", "orderPayments"] as const satisfies readonly BackupTableName[];
 
 const RESTORE_TABLE_CONFIG: Partial<Record<BackupTableName, RestoreTableConfig>> = {
   customers: { apiTable: "customers", keyColumn: "id" },
+  productCodes: { apiTable: "product_codes", keyColumn: "id" },
   labels: { apiTable: "labels", keyColumn: "id" },
   settings: { apiTable: "settings", keyColumn: "key" },
   orderPayments: { apiTable: "order_payments", keyColumn: "id" },
