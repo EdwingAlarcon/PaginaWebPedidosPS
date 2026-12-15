@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { Calculator, ChevronDown, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { isAccessory } from "@/lib/accessories";
 import { getBusinessStore } from "@/lib/business-store";
 import { formatCop } from "@/lib/format";
@@ -24,6 +24,7 @@ export function ProductCodesTable() {
   const [pendingDelete, setPendingDelete] = useState<ProductCode | null>(null);
   const [working, setWorking] = useState(false);
   const [view, setView] = useState<"perfumes" | "accessories">("perfumes");
+  const [showCalculator, setShowCalculator] = useState(false);
   const toast = useToast();
 
   const accessories = products.filter(isAccessory);
@@ -116,17 +117,20 @@ export function ProductCodesTable() {
         <Button size="sm" variant={view === "accessories" ? "primary" : "secondary"} aria-pressed={view === "accessories"} onClick={() => setView("accessories")}>
           Accesorios ({accessories.length})
         </Button>
+        {view === "perfumes" ? (
+          <Button size="sm" variant="secondary" className="ml-auto" aria-expanded={showCalculator} onClick={() => setShowCalculator((open) => !open)}>
+            <Calculator className="size-4" aria-hidden="true" />
+            Calculadora de precios
+            <ChevronDown className={`size-4 transition-transform ${showCalculator ? "rotate-180" : ""}`} aria-hidden="true" />
+          </Button>
+        ) : null}
       </div>
-      {view === "accessories" ? (
-        <AccessoryImport onImported={refresh} />
-      ) : (
-        <details className="mb-4">
-          <summary className="cursor-pointer text-sm font-medium text-primary">Calculadora de precios</summary>
-          <div className="mt-2">
-            <PricingCalculator />
-          </div>
-        </details>
-      )}
+      {view === "accessories" ? <AccessoryImport onImported={refresh} /> : null}
+      {view === "perfumes" && showCalculator ? (
+        <div className="mb-4">
+          <PricingCalculator />
+        </div>
+      ) : null}
       <DataTable
         key={view}
         columns={columns}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
+import { FileUp } from "lucide-react";
 import { getBusinessStore } from "@/lib/business-store";
 import { decodeCsv, isAccessory, parseAccessoryCsv, planAccessoryImport, type AccessoryPlan, type AccessoryRow } from "@/lib/accessories";
 import { formatCop } from "@/lib/format";
@@ -14,6 +15,7 @@ export function AccessoryImport({ onImported }: { onImported: () => void }) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [working, setWorking] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const toast = useToast();
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
@@ -60,7 +62,11 @@ export function AccessoryImport({ onImported }: { onImported: () => void }) {
           pedidos no se tocan. Antes de la primera carga, descarga el backup en Configuración.
         </p>
       </div>
-      <input type="file" accept=".csv,text/csv" onChange={handleFile} aria-label="Archivo de accesorios" className="block text-sm" />
+      <input ref={fileInput} type="file" accept=".csv,text/csv" onChange={handleFile} aria-label="Archivo de accesorios" className="sr-only" tabIndex={-1} />
+      <Button type="button" variant="secondary" size="sm" onClick={() => fileInput.current?.click()}>
+        <FileUp className="size-4" aria-hidden="true" />
+        Seleccionar archivo
+      </Button>
 
       {errors.length > 0 ? (
         <div role="alert" className="text-sm text-danger">
