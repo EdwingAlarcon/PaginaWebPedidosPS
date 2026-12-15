@@ -110,7 +110,7 @@ export function ProductCodesTable() {
 
   return (
     <>
-      <div className="mb-3 mt-4 flex gap-2" role="group" aria-label="Tipo de catálogo">
+      <div className="mb-3 mt-4 flex flex-wrap gap-2" role="group" aria-label="Tipo de catálogo">
         <Button size="sm" variant={view === "perfumes" ? "primary" : "secondary"} aria-pressed={view === "perfumes"} onClick={() => setView("perfumes")}>
           Perfumes ({perfumes.length})
         </Button>
@@ -118,7 +118,7 @@ export function ProductCodesTable() {
           Accesorios ({accessories.length})
         </Button>
         {view === "perfumes" ? (
-          <Button size="sm" variant="secondary" className="ml-auto" aria-expanded={showCalculator} onClick={() => setShowCalculator((open) => !open)}>
+          <Button size="sm" variant="secondary" className="sm:ml-auto" aria-expanded={showCalculator} onClick={() => setShowCalculator((open) => !open)}>
             <Calculator className="size-4" aria-hidden="true" />
             Calculadora de precios
             <ChevronDown className={`size-4 transition-transform ${showCalculator ? "rotate-180" : ""}`} aria-hidden="true" />
@@ -138,6 +138,22 @@ export function ProductCodesTable() {
         getRowId={(product) => product.id}
         loading={loading}
         onRowClick={setEditing}
+        mobileCard={(product) => (
+          <div className="flex items-start gap-3">
+            {view === "perfumes" && product.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={product.imageUrl} alt="" className="size-12 shrink-0 rounded-md border border-border object-cover" />
+            ) : null}
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-sm font-semibold">{product.productName}</p>
+              <p className="mt-0.5 text-xs text-foreground-muted">
+                {view === "perfumes" ? `${product.code} · ${product.category}` : product.code}
+              </p>
+              <p className="mt-1 text-sm font-semibold">{formatCop(product.unitPrice)}</p>
+            </div>
+            <span className="-mr-1 -mt-1 shrink-0">{columns[columns.length - 1].render(product)}</span>
+          </div>
+        )}
         pageSize={25}
         searchPlaceholder="Buscar por nombre, código o categoría"
         searchPredicate={(product, query) =>
