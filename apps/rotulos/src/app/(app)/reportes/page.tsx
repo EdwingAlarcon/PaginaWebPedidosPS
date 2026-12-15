@@ -322,7 +322,7 @@ export default function ReportsPage() {
 
       <HistoricalReportPanel report={historicalReport} />
 
-      <Card id="por-cobrar" className="mt-4 scroll-mt-4">
+      <Card id="por-cobrar" className="mt-4 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>Por cobrar</CardTitle>
           <span className="text-sm font-medium text-foreground-muted">{formatCop(receivableTotal)} en {receivables.length} pedido(s)</span>
@@ -416,7 +416,7 @@ export default function ReportsPage() {
         </div>
       </Card>
 
-      <Card id="inactivos" className="mt-4 scroll-mt-4">
+      <Card id="inactivos" className="mt-4 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>Clientes inactivos</CardTitle>
           <FormField label="Inactivo desde (días)" className="mb-0">
