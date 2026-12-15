@@ -22,4 +22,8 @@ describe("toCsv", () => {
     );
     expect(csv).toBe('snapshot,missing,absent\r\n"{""fullName"":""ANA""}",,');
   });
+
+  it("neutraliza formulas de Excel sin alterar los numeros negativos", () => {
+    expect(toCsv([{ a: "=HYPERLINK(1)", b: -5, c: "@x" }], ["a", "b", "c"])).toBe("a,b,c\r\n'=HYPERLINK(1),-5,'@x");
+  });
 });
