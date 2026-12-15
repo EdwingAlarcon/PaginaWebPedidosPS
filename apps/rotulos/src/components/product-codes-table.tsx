@@ -133,7 +133,7 @@ export function ProductCodesTable() {
       ) : null}
       <DataTable
         key={view}
-        columns={columns}
+        columns={view === "accessories" ? columns.filter((column) => column.key !== "photo") : columns}
         data={view === "accessories" ? accessories : perfumes}
         getRowId={(product) => product.id}
         loading={loading}
