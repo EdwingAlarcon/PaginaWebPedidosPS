@@ -165,7 +165,7 @@ export function DashboardStats() {
             loading={loading}
           />
           <ActionCard
-            href="/reportes"
+            href="/reportes#por-cobrar"
             icon={Wallet}
             tone="chicle"
             title="Por cobrar"
@@ -179,7 +179,7 @@ export function DashboardStats() {
             loading={loading}
           />
           <ActionCard
-            href="/reportes"
+            href="/reportes#inactivos"
             icon={MessageCircle}
             tone="lila"
             title="Clientes por reactivar"
@@ -228,8 +228,8 @@ export function DashboardStats() {
           </CardHeader>
           {latestOrders.length === 0 ? (
             <EmptyState
-              title="Aun no hay pedidos"
-              description="Los pedidos que registres apareceran aqui."
+              title="Aún no hay pedidos"
+              description="Los pedidos que registres aparecerán aquí."
               action={
                 <Button size="sm" asChild>
                   <Link href="/pedidos/nuevo">Crear pedido</Link>
@@ -286,9 +286,11 @@ export function DashboardStats() {
       </div>
 
       <div className="flex flex-wrap gap-3">
+        {hasInventory ? (
         <Button variant="secondary" size="sm" asChild>
           <Link href="/inventario">Ver inventario</Link>
         </Button>
+        ) : null}
         <Button variant="secondary" size="sm" asChild>
           <Link href="/clientes">Ver clientes</Link>
         </Button>

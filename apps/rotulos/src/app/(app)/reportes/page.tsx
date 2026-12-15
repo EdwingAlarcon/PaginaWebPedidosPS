@@ -142,6 +142,12 @@ export default function ReportsPage() {
     getBusinessStore().listPayments().then(setPayments).catch(() => setPayments([]));
   }, []);
 
+  // Los enlaces del Inicio apuntan a una tarjeta; se baja cuando ya hay datos y la pagina no se mueve mas.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id && orders.length > 0) document.getElementById(id)?.scrollIntoView?.();
+  }, [orders.length]);
+
   const rangeOrders = useMemo(
     () => orders.filter((order) => order.orderDate >= from && order.orderDate <= to),
     [orders, from, to],
@@ -227,7 +233,7 @@ export default function ReportsPage() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardTitle>Productos mas vendidos</CardTitle>
+          <CardTitle>Productos más vendidos</CardTitle>
           <div className="mt-4">
             {topProducts.length === 0 ? (
               <EmptyState title="Sin ventas en el rango" description="Ajusta las fechas para ver productos vendidos." />
@@ -256,7 +262,7 @@ export default function ReportsPage() {
           <CardTitle>Pedidos por estado</CardTitle>
           <div className="mt-4">
             {rangeOrders.length === 0 ? (
-              <EmptyState title="Sin pedidos en el rango" description="Ajusta las fechas para ver la distribucion." />
+              <EmptyState title="Sin pedidos en el rango" description="Ajusta las fechas para ver la distribución." />
             ) : (
               <BarList items={statusBreakdown} />
             )}
@@ -266,7 +272,7 @@ export default function ReportsPage() {
           <CardTitle>Comparativo mensual</CardTitle>
           <div className="mt-4">
             {monthlySalesBars.length === 0 ? (
-              <EmptyState title="Sin ventas mensuales" description="Aun no hay pedidos para comparar por mes." />
+              <EmptyState title="Sin ventas mensuales" description="Aún no hay pedidos para comparar por mes." />
             ) : (
               <div className="flex flex-col gap-4">
                 <BarList items={monthlySalesBars} />
@@ -316,7 +322,7 @@ export default function ReportsPage() {
 
       <HistoricalReportPanel report={historicalReport} />
 
-      <Card className="mt-4">
+      <Card id="por-cobrar" className="mt-4 scroll-mt-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>Por cobrar</CardTitle>
           <span className="text-sm font-medium text-foreground-muted">{formatCop(receivableTotal)} en {receivables.length} pedido(s)</span>
@@ -410,7 +416,7 @@ export default function ReportsPage() {
         </div>
       </Card>
 
-      <Card className="mt-4">
+      <Card id="inactivos" className="mt-4 scroll-mt-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>Clientes inactivos</CardTitle>
           <FormField label="Inactivo desde (días)" className="mb-0">

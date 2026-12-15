@@ -55,12 +55,12 @@ describe("importacion de accesorios", () => {
     render(<ToastProvider><OrderForm /></ToastProvider>);
     await waitFor(() => expect(screen.getByRole("option", { name: "Accesorios celeste" })).toBeInTheDocument());
 
-    await user.type(screen.getByLabelText("Codigo"), "J10-32");
+    await user.type(screen.getByLabelText("Código"), "J10-32");
     await user.tab();
     expect(screen.getByLabelText("Producto")).toHaveValue("");
 
-    await user.clear(screen.getByLabelText("Codigo"));
-    await user.type(screen.getByLabelText("Codigo"), "J10-3");
+    await user.clear(screen.getByLabelText("Código"));
+    await user.type(screen.getByLabelText("Código"), "J10-3");
     await user.tab();
     expect(screen.getByLabelText("Producto")).toHaveValue("JUEGO TRES");
   });

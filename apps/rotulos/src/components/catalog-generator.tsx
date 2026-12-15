@@ -56,7 +56,7 @@ export function CatalogGenerator() {
       const blob = await generateCatalogPdf();
       await downloadBlob(blob, CATALOG_FILENAME);
     } catch {
-      toast.push({ variant: "danger", title: "No se pudo generar el PDF del catalogo." });
+      toast.push({ variant: "danger", title: "No se pudo generar el PDF del catálogo." });
     } finally {
       setDownloadingPdf(false);
     }
@@ -88,7 +88,7 @@ export function CatalogGenerator() {
         "noreferrer",
       );
     } catch {
-      toast.push({ variant: "danger", title: "No se pudo preparar el catalogo para compartir." });
+      toast.push({ variant: "danger", title: "No se pudo preparar el catálogo para compartir." });
     } finally {
       setSharingWhatsApp(false);
     }

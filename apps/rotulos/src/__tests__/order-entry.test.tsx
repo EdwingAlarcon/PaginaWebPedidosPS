@@ -53,14 +53,14 @@ describe("captura de pedidos", () => {
     await user.type(screen.getByLabelText("Producto"), "flores");
     await user.click(screen.getByRole("option", { name: /JUEGO FLORES/ }));
 
-    expect(screen.getByLabelText("Codigo")).toHaveValue("J2616");
+    expect(screen.getByLabelText("Código")).toHaveValue("J2616");
     expect(screen.getByLabelText("Producto")).toHaveValue("JUEGO FLORES");
   });
 
   it("Enter en el codigo completa la linea sin guardar el pedido", async () => {
     const user = await renderWithAccessories();
     await user.type(screen.getByPlaceholderText("Busca o escribe un cliente nuevo"), "Cliente");
-    await user.type(screen.getByLabelText("Codigo"), "Z3887{Enter}");
+    await user.type(screen.getByLabelText("Código"), "Z3887{Enter}");
 
     expect(screen.getByLabelText("Producto")).toHaveValue("ARETE CORAZON");
     expect(await getBusinessStore().listOrders()).toHaveLength(0);
@@ -69,13 +69,30 @@ describe("captura de pedidos", () => {
   it("no guarda en silencio un pedido con un codigo sin producto", async () => {
     const user = await renderWithAccessories();
     await user.type(screen.getByPlaceholderText("Busca o escribe un cliente nuevo"), "Cliente");
-    await user.type(screen.getByLabelText("Codigo"), "Z3887{Enter}");
+    await user.type(screen.getByLabelText("Código"), "Z3887{Enter}");
     await user.click(screen.getByRole("button", { name: "Agregar producto" }));
-    await user.type(screen.getAllByLabelText("Codigo")[1], "A9999");
+    await user.type(screen.getAllByLabelText("Código")[1], "A9999");
     await user.click(screen.getByRole("button", { name: "Guardar pedido" }));
 
     expect(screen.getByText(/código sin producto/)).toBeInTheDocument();
     expect(await getBusinessStore().listOrders()).toHaveLength(0);
+  });
+
+  it("resume los datos de un cliente registrado completo y deja editarlos", async () => {
+    await getBusinessStore().saveOrder({
+      ...createBlankOrderDraft(),
+      customer: { ...createBlankOrderDraft().customer, fullName: "Ana Ruiz", phone: "3001112233", city: "Medellin", address: "Calle 1" },
+      items: [{ productCode: "A", productName: "Aretes", category: "", quantity: 1, unitPrice: 1000 }],
+    });
+    const user = userEvent.setup();
+    render(<ToastProvider><OrderForm /></ToastProvider>);
+    await waitFor(() => expect(document.querySelector('option[value="ANA RUIZ"]')).not.toBeNull());
+    await user.type(screen.getByPlaceholderText("Busca o escribe un cliente nuevo"), "ANA RUIZ");
+
+    expect(screen.queryByLabelText("Teléfono")).not.toBeInTheDocument();
+    expect(screen.getByText(/3001112233 · /)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Editar datos" }));
+    expect(screen.getByLabelText("Teléfono")).toHaveValue("3001112233");
   });
 
   it("suma por codigo los accesorios pedidos y deja fuera los perfumes", async () => {

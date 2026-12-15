@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Download, ImageDown, Lock, MessageCircle, Undo2 } from "lucide-react";
-import { formatCop } from "@/lib/format";
+import { formatCop, formatDate } from "@/lib/format";
 import { getBusinessStore } from "@/lib/business-store";
 import { getLabelStore } from "@/lib/label-store";
 import { buildOrderSummaryText, downloadOrderSummaryPdf } from "@/lib/order-summary";
@@ -62,7 +62,7 @@ const FIELD_LABELS: Record<string, string> = {
   status: "Estado",
   notes: "Notas",
   discount: "Descuento",
-  shippingCost: "Envio",
+  shippingCost: "Envío",
   subtotal: "Subtotal",
   total: "Total",
 };
@@ -245,6 +245,41 @@ export function OrderDetailDrawer({ order, payments = [], onEdit, onComplete, on
       ) : null}
 
       <Card className="shadow-none">
+        <CardTitle>Productos</CardTitle>
+        {order.items.length === 0 ? (
+          <p className="mt-4 text-sm text-foreground-muted">Este pedido no tiene productos registrados.</p>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[520px] border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-border text-xs uppercase text-foreground-muted">
+                  <th className="py-2 pr-3 text-left font-semibold">Producto</th>
+                  <th className="px-3 py-2 text-left font-semibold">Código</th>
+                  <th className="px-3 py-2 text-right font-semibold">Cant.</th>
+                  <th className="px-3 py-2 text-right font-semibold">Precio</th>
+                  <th className="py-2 pl-3 text-right font-semibold">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {order.items.map((item) => (
+                  <tr key={item.id} className="border-b border-border last:border-0">
+                    <td className="py-2 pr-3">
+                      <span className="block font-medium text-foreground">{item.productName}</span>
+                      <span className="text-xs text-foreground-muted">{valueOrDash(item.category)}</span>
+                    </td>
+                    <td className="px-3 py-2 text-foreground-muted">{valueOrDash(item.productCode)}</td>
+                    <td className="px-3 py-2 text-right text-foreground">{item.quantity}</td>
+                    <td className="px-3 py-2 text-right text-foreground">{formatCop(item.unitPrice)}</td>
+                    <td className="py-2 pl-3 text-right font-medium text-foreground">{formatCop(item.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <Card className="shadow-none">
         <div className="flex items-start justify-between gap-3">
           <CardTitle>Resumen</CardTitle>
           <div className="flex flex-wrap justify-end gap-2">
@@ -254,11 +289,11 @@ export function OrderDetailDrawer({ order, payments = [], onEdit, onComplete, on
           </div>
         </div>
         <dl className="mt-4">
-          {adjustment ? <DetailRow label="Ultimo ajuste" value={adjustment} /> : null}
-          <DetailRow label="Fecha" value={order.orderDate} />
+          {adjustment ? <DetailRow label="Último ajuste" value={adjustment} /> : null}
+          <DetailRow label="Fecha" value={formatDate(order.orderDate)} />
           <DetailRow label="Subtotal" value={formatCop(order.subtotal)} />
           <DetailRow label="Descuento" value={formatCop(order.discount)} />
-          <DetailRow label="Envio" value={formatCop(order.shippingCost)} />
+          <DetailRow label="Envío" value={formatCop(order.shippingCost)} />
           <DetailRow label="Total" value={formatCop(order.total)} />
           <DetailRow label="Notas" value={order.notes} />
         </dl>
@@ -285,41 +320,6 @@ export function OrderDetailDrawer({ order, payments = [], onEdit, onComplete, on
           <DetailRow label="Barrio / sector" value={order.customer.neighborhood} />
           <DetailRow label="Dirección" value={order.customer.address} />
         </dl>
-      </Card>
-
-      <Card className="shadow-none">
-        <CardTitle>Productos</CardTitle>
-        {order.items.length === 0 ? (
-          <p className="mt-4 text-sm text-foreground-muted">Este pedido no tiene productos registrados.</p>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[520px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-border text-xs uppercase text-foreground-muted">
-                  <th className="py-2 pr-3 text-left font-semibold">Producto</th>
-                  <th className="px-3 py-2 text-left font-semibold">Codigo</th>
-                  <th className="px-3 py-2 text-right font-semibold">Cant.</th>
-                  <th className="px-3 py-2 text-right font-semibold">Precio</th>
-                  <th className="py-2 pl-3 text-right font-semibold">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {order.items.map((item) => (
-                  <tr key={item.id} className="border-b border-border last:border-0">
-                    <td className="py-2 pr-3">
-                      <span className="block font-medium text-foreground">{item.productName}</span>
-                      <span className="text-xs text-foreground-muted">{valueOrDash(item.category)}</span>
-                    </td>
-                    <td className="px-3 py-2 text-foreground-muted">{valueOrDash(item.productCode)}</td>
-                    <td className="px-3 py-2 text-right text-foreground">{item.quantity}</td>
-                    <td className="px-3 py-2 text-right text-foreground">{formatCop(item.unitPrice)}</td>
-                    <td className="py-2 pl-3 text-right font-medium text-foreground">{formatCop(item.total)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
       </Card>
 
       <Card className="shadow-none">

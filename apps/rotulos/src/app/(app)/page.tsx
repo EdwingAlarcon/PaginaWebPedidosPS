@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
-const today = new Intl.DateTimeFormat("es-CO", { dateStyle: "full" });
+const today = new Intl.DateTimeFormat("es-CO", { dateStyle: "full", timeZone: "America/Bogota" });
 
 export default function DashboardPage() {
   return (
@@ -13,7 +13,7 @@ export default function DashboardPage() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-page-title">Inicio</h1>
-          <p className="mt-1 text-sm capitalize text-foreground-muted">{today.format(new Date())}</p>
+          <p className="mt-1 text-sm first-letter:uppercase text-foreground-muted">{today.format(new Date())}</p>
         </div>
         <Button asChild>
           <Link href="/pedidos/nuevo">

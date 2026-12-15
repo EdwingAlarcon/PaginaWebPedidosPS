@@ -44,7 +44,7 @@ export function CodeListImport({ products, onAdd }: { products: ProductCode[]; o
         rows={4}
         value={text}
         onChange={(event) => setText(event.target.value)}
-        placeholder="Z3887 x2, J2616, A1134"
+        placeholder="Ej.: Z3887 x2, J2616, A1134"
       />
       {found.length > 0 ? (
         <ul className="max-h-48 overflow-auto text-sm text-foreground-muted">
@@ -61,9 +61,11 @@ export function CodeListImport({ products, onAdd }: { products: ProductCode[]; o
         </p>
       ) : null}
       <div className="flex gap-2">
-        <Button type="button" size="sm" disabled={found.length === 0} onClick={add}>
-          Agregar {found.length} producto{found.length === 1 ? "" : "s"}
-        </Button>
+        {found.length > 0 ? (
+          <Button type="button" size="sm" onClick={add}>
+            Agregar {found.length} producto{found.length === 1 ? "" : "s"}
+          </Button>
+        ) : null}
         <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
           Cerrar
         </Button>

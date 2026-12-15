@@ -61,7 +61,7 @@ export function ProductCodeEditForm({
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!value.productName.trim() || !value.code.trim()) {
-      setError("Codigo y nombre son obligatorios.");
+      setError("Código y nombre son obligatorios.");
       return;
     }
     setError("");
@@ -88,7 +88,7 @@ export function ProductCodeEditForm({
       onSaved(saved);
     } catch (err) {
       const isDuplicateCode = typeof err === "object" && err !== null && "code" in err && (err as { code?: string }).code === "23505";
-      setError(isDuplicateCode ? "Ese codigo ya esta en uso por otro producto." : "No se pudo guardar el producto.");
+      setError(isDuplicateCode ? "Ese código ya está en uso por otro producto." : "No se pudo guardar el producto.");
     } finally {
       setSaving(false);
     }
@@ -120,19 +120,19 @@ export function ProductCodeEditForm({
           </label>
         </FormField>
       </div>
-      <FormField label="Codigo" required>
+      <FormField label="Código" required>
         <Input value={value.code} onChange={(event) => setValue({ ...value, code: event.target.value })} />
       </FormField>
       <FormField label="Nombre del producto" required>
         <Input value={value.productName} onChange={(event) => setValue({ ...value, productName: event.target.value })} />
       </FormField>
-      <FormField label="Categoria">
+      <FormField label="Categoría">
         <Input value={value.category} onChange={(event) => setValue({ ...value, category: event.target.value })} />
       </FormField>
       <FormField label="Precio">
         <CurrencyInput value={value.unitPrice} onValueChange={(unitPrice) => setValue({ ...value, unitPrice })} />
       </FormField>
-      <FormField label="Precio proveedor" hint="Uso interno: nunca se muestra en el catalogo compartible con clientes.">
+      <FormField label="Precio proveedor" hint="Uso interno: nunca se muestra en el catálogo compartible con clientes.">
         <CurrencyInput value={value.supplierPrice} onValueChange={(supplierPrice) => setValue({ ...value, supplierPrice })} />
       </FormField>
       <div className="flex justify-end gap-2">

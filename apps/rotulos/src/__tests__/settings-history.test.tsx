@@ -94,7 +94,7 @@ describe("HistoryTable", () => {
     renderHistoryTable([ana, luis]);
 
     expect(screen.getByText("Fecha")).toBeInTheDocument();
-    expect(screen.getAllByText("2026-07-15")).toHaveLength(2);
+    expect(screen.getAllByText("15/07/2026")).toHaveLength(2);
 
     fireEvent.change(screen.getByLabelText("Buscar por número de pedido, cliente o teléfono"), { target: { value: ana.orderNumber } });
     expect(screen.getByText("Ana Perez")).toBeInTheDocument();

@@ -298,6 +298,9 @@ body {
 .page-shell {
   min-height: 100vh;
   padding: 28px;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
 }
 
 .nav-link,

@@ -164,7 +164,7 @@ export function SettingsForm({ initialSettings = defaultSettings, onSave = (sett
               <FormField label="Sufijo">
                 <Input value={settings.orderNumberConfig.suffix} onChange={(event) => updateOrderConfig({ suffix: event.target.value })} />
               </FormField>
-              <FormField label="Numero inicial">
+              <FormField label="Número inicial">
                 <Input type="number" min={1} value={settings.orderNumberConfig.initialSequence} onChange={(event) => updateOrderConfig({ initialSequence: Number(event.target.value) })} />
               </FormField>
               <FormField label="Digitos" error={sequenceDigitsError ? "Los digitos deben ser al menos 1." : undefined}>

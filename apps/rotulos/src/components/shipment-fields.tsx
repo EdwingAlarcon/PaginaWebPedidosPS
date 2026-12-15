@@ -60,7 +60,7 @@ export function ShipmentFields({ value, onChange, errors, allowManualEdit }: { v
             ))}
           </Select>
         </FormField>
-        <FormField label="Metodo de pago">
+        <FormField label="Método de pago">
           <Select
             value={value.paymentMethod}
             onChange={(event) => set("paymentMethod", event.target.value as LabelDraft["paymentMethod"])}
@@ -72,7 +72,7 @@ export function ShipmentFields({ value, onChange, errors, allowManualEdit }: { v
         <FormField
           label="Valor contraentrega"
           htmlFor="codAmount"
-          hint="Maximo $9.999.999 para imprimirlo completo."
+          hint="Máximo $9.999.999 para imprimirlo completo."
           error={errors.codAmount}
         >
           <CurrencyInput

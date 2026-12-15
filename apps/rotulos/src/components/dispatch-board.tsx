@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Download, FilePlus2, Printer, RefreshCw } from "lucide-react";
@@ -344,7 +345,7 @@ export function DispatchBoard() {
                   <span className="shrink-0">{currency(row.order.total)}</span>
                 </div>
                 <div className="mt-0.5 text-xs text-foreground-muted">
-                  {row.order.orderDate} · {row.order.items.length} item(s)
+                  {formatDate(row.order.orderDate)} · {row.order.items.length} item(s)
                   {balance > 0 ? ` · Debe ${currency(balance)}` : ""}
                 </div>
                 <div className="mt-0.5 text-xs text-foreground-muted">
@@ -511,7 +512,7 @@ export function DispatchBoard() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="font-medium text-foreground">{row.order.customer.fullName || "Cliente sin nombre"}</div>
-                      <div className="mt-1 text-xs text-foreground-muted">{row.order.orderDate} · {row.order.items.length} item(s)</div>
+                      <div className="mt-1 text-xs text-foreground-muted">{formatDate(row.order.orderDate)} · {row.order.items.length} item(s)</div>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         <StatusBadge status={row.order.status} />
                         <PaymentBadge status={summarizePayment(row.order, paymentsByOrder.get(row.order.id) ?? []).status} />

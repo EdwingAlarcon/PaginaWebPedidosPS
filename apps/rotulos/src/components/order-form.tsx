@@ -73,6 +73,7 @@ export function OrderForm() {
   const [initialPayment, setInitialPayment] = useState(0);
   const [initialPaymentMethod, setInitialPaymentMethod] = useState<PaymentMethod>("efectivo");
   const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
+  const [editingClient, setEditingClient] = useState(false);
   const customerListId = useId();
 
   useEffect(() => {
@@ -99,6 +100,12 @@ export function OrderForm() {
       ? "Cliente registrado: sus datos se cargaron automáticamente."
       : "Cliente registrado sin teléfono. Si lo agregas aquí, queda guardado en su ficha."
     : undefined;
+  // Con la ficha completa basta un resumen. Se mira lo guardado, no lo que se esta
+  // escribiendo, para que los campos no desaparezcan a medio llenar.
+  const collapseClient =
+    !editingClient &&
+    Boolean(registeredCustomer?.phone && registeredCustomer.city && registeredCustomer.address) &&
+    !Object.keys(errors).some((key) => key.startsWith("customer."));
   const categoryOptions = useMemo(
     () => catalogFilterOptions([...productCodes.map((code) => code.category), ...products.map((product) => product.category)]),
     [productCodes, products],
@@ -301,6 +308,7 @@ export function OrderForm() {
         }
       }
       setDraft(createBlankOrderDraft());
+      setEditingClient(false);
       setInitialPayment(0);
       getBusinessStore().listProductCodes().then(setProductCodes).catch(() => undefined);
       getInventoryStore().listProducts().then(setProducts).catch(() => undefined);
@@ -314,7 +322,7 @@ export function OrderForm() {
       setStatus({
         tone: "danger",
         message: message.includes("stock_insuficiente")
-          ? "No hay stock suficiente para uno o mas productos. Revisa Inventario."
+          ? "No hay stock suficiente para uno o más productos. Revisa Inventario."
           : "No se pudo guardar el pedido. Intenta de nuevo.",
       });
     } finally {
@@ -332,7 +340,7 @@ export function OrderForm() {
               <div>
                 <CardTitle>Siguiente paso</CardTitle>
                 <p className="mt-1 text-sm text-foreground-muted">
-                  {savedOrder.customer.fullName} quedo listo para rotular o enviar a despacho.
+                  {savedOrder.customer.fullName} quedó listo para rotular o enviar a despacho.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -373,6 +381,17 @@ export function OrderForm() {
                 ))}
               </datalist>
             </FormField>
+            {collapseClient ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-muted px-3 py-2 text-sm sm:col-span-2">
+                <span className="text-foreground">
+                  {[draft.customer.phone, draft.customer.city, draft.customer.address].filter(Boolean).join(" · ")}
+                </span>
+                <Button type="button" variant="secondary" size="sm" onClick={() => setEditingClient(true)}>
+                  Editar datos
+                </Button>
+              </div>
+            ) : (
+              <>
             <FormField label="Teléfono">
               <Input value={draft.customer.phone} onChange={(event) => setCustomerField("phone", event.target.value)} />
             </FormField>
@@ -398,6 +417,8 @@ export function OrderForm() {
               addressRows={2}
               includeNeighborhood
             />
+              </>
+            )}
           </div>
         </Card>
 
@@ -420,7 +441,7 @@ export function OrderForm() {
                 className="grid grid-cols-2 gap-3 rounded-md border border-border p-3 sm:grid-cols-6 sm:items-end"
               >
                 <FormField
-                  label="Codigo"
+                  label="Código"
                   className="sm:col-span-1"
                   hint={item.productCode && !item.productName && !isKnownCode(item.productCode) ? "No está en el catálogo" : undefined}
                 >
@@ -499,7 +520,7 @@ export function OrderForm() {
                 onValueChange={(value) => setDraft((current) => ({ ...current, discount: value }))}
               />
             </FormField>
-            <FormField label="Envio">
+            <FormField label="Envío">
               <CurrencyInput
                 value={draft.shippingCost}
                 onValueChange={(value) => setDraft((current) => ({ ...current, shippingCost: value }))}
@@ -545,7 +566,7 @@ export function OrderForm() {
               <dd className="text-foreground">-${Math.round(draft.discount).toLocaleString("es-CO")}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-foreground-muted">Envio</dt>
+              <dt className="text-foreground-muted">Envío</dt>
               <dd className="text-foreground">${Math.round(draft.shippingCost).toLocaleString("es-CO")}</dd>
             </div>
             <div className="mt-2 flex justify-between border-t border-border pt-2 text-base font-semibold">

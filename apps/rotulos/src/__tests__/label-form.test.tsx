@@ -94,7 +94,7 @@ describe("LabelForm", () => {
     render(<LabelForm />);
     const shipment = within(screen.getByRole("group", { name: "Datos del envío" }));
 
-    fireEvent.change(shipment.getByLabelText(/Metodo de pago/), { target: { value: "contraentrega" } });
+    fireEvent.change(shipment.getByLabelText(/Método de pago/), { target: { value: "contraentrega" } });
     const codAmountInput = shipment.getByLabelText(/Valor contraentrega/);
     fireEvent.change(codAmountInput, { target: { value: "50.000" } });
     expect(codAmountInput).toHaveValue("50.000");

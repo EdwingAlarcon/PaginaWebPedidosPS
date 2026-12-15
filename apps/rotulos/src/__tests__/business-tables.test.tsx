@@ -299,7 +299,7 @@ describe("business tables", () => {
     const dialog = await screen.findByRole("dialog", { name: "Editar pedido" });
     await user.click(within(dialog).getByRole("button", { name: "Agregar producto" }));
 
-    const codeInputs = within(dialog).getAllByLabelText("Codigo");
+    const codeInputs = within(dialog).getAllByLabelText("Código");
     const productInputs = within(dialog).getAllByLabelText("Producto");
     const quantityInputs = within(dialog).getAllByLabelText("Cantidad");
     const priceInputs = within(dialog).getAllByLabelText("Precio");

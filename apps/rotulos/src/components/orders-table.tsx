@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
@@ -99,7 +100,7 @@ function orderToRow(order: OrderRecord, customers: Customer[], payments: OrderPa
 }
 
 const columns: DataTableColumn<OrderTableRow>[] = [
-  { key: "date", header: "Fecha", render: (order) => order.orderDate, sortValue: (order) => order.orderDate },
+  { key: "date", header: "Fecha", render: (order) => formatDate(order.orderDate), sortValue: (order) => order.orderDate },
   {
     key: "customer",
     header: "Cliente",
@@ -139,7 +140,7 @@ function OrderMobileCard({ order }: { order: OrderTableRow }) {
         <span className="shrink-0">${Math.round(order.total).toLocaleString("es-CO")}</span>
       </div>
       <div className="mt-0.5 text-xs text-foreground-muted">
-        {order.orderDate} · {order.items.length} {order.items.length === 1 ? "item" : "items"}
+        {formatDate(order.orderDate)} · {order.items.length} {order.items.length === 1 ? "item" : "items"}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <StatusBadge status={order.status} />

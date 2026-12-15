@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MoreHorizontal, Plus, Printer, Copy, Pencil, Trash2, Download, Truck, MessageCircle, Handshake } from "lucide-react";
@@ -121,7 +122,7 @@ export function HistoryTable({ labels }: { labels: LabelRecord[] }) {
     { key: "customer", header: "Cliente", render: (l) => l.recipient.fullName, sortValue: (l) => l.recipient.fullName },
     { key: "phone", header: "Teléfono", render: (l) => l.recipient.phone || "-", hideOnMobile: true },
     { key: "city", header: "Ciudad", render: (l) => l.recipient.city || "-", hideOnMobile: true },
-    { key: "date", header: "Fecha", render: (l) => l.date, sortValue: (l) => l.date },
+    { key: "date", header: "Fecha", render: (l) => formatDate(l.date), sortValue: (l) => l.date },
     { key: "order", header: "Pedido", render: (l) => l.orderNumber },
     { key: "status", header: "Estado", render: (l) => <LabelStatusBadge status={l.status} /> },
     {

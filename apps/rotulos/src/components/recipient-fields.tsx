@@ -21,15 +21,15 @@ const LABELS: Record<"fullName" | "phone" | "reference" | "notes", string> = {
 };
 
 const PRINTABLE_HELP: Record<keyof Recipient, string> = {
-  fullName: "Maximo 55 caracteres para imprimirlo completo.",
-  phone: "Maximo 20 caracteres para imprimirlo completo.",
-  department: "Maximo 35 caracteres para imprimirlo completo.",
-  city: "Maximo 35 caracteres para imprimirla completa.",
+  fullName: "Máximo 55 caracteres para imprimirlo completo.",
+  phone: "Máximo 20 caracteres para imprimirlo completo.",
+  department: "Máximo 35 caracteres para imprimirlo completo.",
+  city: "Máximo 35 caracteres para imprimirla completa.",
   locality: "Solo se pide para entregas en Bogotá.",
-  address: "Maximo 170 caracteres para imprimirla completa.",
-  neighborhood: "Maximo 45 caracteres para imprimirlo completo.",
-  reference: "Maximo 90 caracteres para imprimirla completa.",
-  notes: "Maximo 90 caracteres para imprimirlas completas.",
+  address: "Máximo 170 caracteres para imprimirla completa.",
+  neighborhood: "Máximo 45 caracteres para imprimirlo completo.",
+  reference: "Máximo 90 caracteres para imprimirla completa.",
+  notes: "Máximo 90 caracteres para imprimirlas completas.",
 };
 
 const TEXTAREA_FIELDS = new Set<keyof Recipient>(["address", "reference", "notes"]);

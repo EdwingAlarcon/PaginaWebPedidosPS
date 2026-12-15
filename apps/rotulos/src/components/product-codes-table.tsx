@@ -10,6 +10,7 @@ import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Button, IconButton } from "@/components/ui/button";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { PricingCalculator } from "@/components/pricing-calculator";
 import { AccessoryImport } from "@/components/accessory-import";
 import { ProductCodeEditForm } from "@/components/product-code-edit-form";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -55,7 +56,7 @@ export function ProductCodesTable() {
       await getBusinessStore().deleteProductCode(pendingDelete.id);
       await refresh();
       setPendingDelete(null);
-      toast.push({ variant: "success", title: "Producto eliminado del catalogo." });
+      toast.push({ variant: "success", title: "Producto eliminado del catálogo." });
     } catch {
       toast.push({ variant: "danger", title: "No se pudo eliminar el producto." });
     } finally {
@@ -76,8 +77,8 @@ export function ProductCodesTable() {
         ),
     },
     { key: "productName", header: "Producto", render: (p) => p.productName, sortValue: (p) => p.productName },
-    { key: "code", header: "Codigo", render: (p) => p.code },
-    { key: "category", header: "Categoria", render: (p) => p.category || "-", sortValue: (p) => p.category, hideOnMobile: true },
+    { key: "code", header: "Código", render: (p) => p.code },
+    { key: "category", header: "Categoría", render: (p) => p.category || "-", sortValue: (p) => p.category, hideOnMobile: true },
     { key: "unitPrice", header: "Precio", align: "right", render: (p) => formatCop(p.unitPrice), sortValue: (p) => p.unitPrice },
     {
       key: "actions",
@@ -116,7 +117,16 @@ export function ProductCodesTable() {
           Accesorios ({accessories.length})
         </Button>
       </div>
-      {view === "accessories" ? <AccessoryImport onImported={refresh} /> : null}
+      {view === "accessories" ? (
+        <AccessoryImport onImported={refresh} />
+      ) : (
+        <details className="mb-4">
+          <summary className="cursor-pointer text-sm font-medium text-primary">Calculadora de precios</summary>
+          <div className="mt-2">
+            <PricingCalculator />
+          </div>
+        </details>
+      )}
       <DataTable
         key={view}
         columns={columns}
@@ -125,13 +135,13 @@ export function ProductCodesTable() {
         loading={loading}
         onRowClick={setEditing}
         pageSize={25}
-        searchPlaceholder="Buscar por nombre, codigo o categoria"
+        searchPlaceholder="Buscar por nombre, código o categoría"
         searchPredicate={(product, query) =>
           product.productName.toLowerCase().includes(query) ||
           product.code.toLowerCase().includes(query) ||
           product.category.toLowerCase().includes(query)
         }
-        emptyTitle="No hay productos en el catalogo todavia"
+        emptyTitle="No hay productos en el catálogo todavía"
         emptyAction={
           <Button size="sm" onClick={() => setCreating(true)}>
             <Plus className="size-4" aria-hidden="true" />
@@ -155,8 +165,8 @@ export function ProductCodesTable() {
       <ConfirmDialog
         open={pendingDelete !== null}
         onOpenChange={(open) => !open && setPendingDelete(null)}
-        title="Eliminar producto del catalogo"
-        description={pendingDelete ? `Se eliminara "${pendingDelete.productName}" del catalogo. Los pedidos ya registrados con este producto no se ven afectados.` : undefined}
+        title="Eliminar producto del catálogo"
+        description={pendingDelete ? `Se eliminará "${pendingDelete.productName}" del catálogo. Los pedidos ya registrados con este producto no se ven afectados.` : undefined}
         confirmLabel="Eliminar"
         variant="danger"
         loading={working}

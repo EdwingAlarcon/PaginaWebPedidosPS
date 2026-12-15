@@ -83,7 +83,7 @@ describe("DashboardStats - Que hacer hoy", () => {
     expect(within(section).getByRole("link", { name: /por despachar/i })).toHaveAttribute("href", "/despacho");
     expect(within(section).getByText(/50\.000/)).toBeInTheDocument();
     expect(within(section).getByText("1 pedido con saldo")).toBeInTheDocument();
-    expect(within(section).getByRole("link", { name: /clientes por reactivar/i })).toHaveAttribute("href", "/reportes");
+    expect(within(section).getByRole("link", { name: /clientes por reactivar/i })).toHaveAttribute("href", "/reportes#inactivos");
     expect(within(section).getByText(/más de 45 días sin comprar/i)).toBeInTheDocument();
   });
 

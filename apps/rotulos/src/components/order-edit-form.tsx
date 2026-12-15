@@ -282,7 +282,7 @@ export function OrderEditForm({ order, onSaved, onCancel, onDirtyChange }: Order
     setErrors(nextErrors);
     setStatus(null);
     if (Object.keys(nextErrors).length > 0) return;
-    if (changedItems && order.status === "completed" && !window.confirm("Este pedido esta completado. ¿Quieres guardar el ajuste de todas formas?")) return;
+    if (changedItems && order.status === "completed" && !window.confirm("Este pedido está completado. ¿Quieres guardar el ajuste de todas formas?")) return;
 
     const touchesMoney = moneyFieldsChanged(value, initialValue);
 
@@ -379,7 +379,7 @@ export function OrderEditForm({ order, onSaved, onCancel, onDirtyChange }: Order
           <FormField label="Descuento" error={errors.discount}>
             <CurrencyInput value={value.discount} onValueChange={(discount) => setValue((current) => ({ ...current, discount }))} />
           </FormField>
-          <FormField label="Envio" error={errors.shippingCost}>
+          <FormField label="Envío" error={errors.shippingCost}>
             <CurrencyInput value={value.shippingCost} onValueChange={(shippingCost) => setValue((current) => ({ ...current, shippingCost }))} />
           </FormField>
           <FormField label="Notas" className="sm:col-span-2">
@@ -397,7 +397,7 @@ export function OrderEditForm({ order, onSaved, onCancel, onDirtyChange }: Order
         <div className="mt-4 flex flex-col gap-3">
           {value.items.map((item, index) => (
             <div key={item.id} className="grid grid-cols-2 gap-3 rounded-md border border-border p-3 sm:grid-cols-6 sm:items-end">
-              <FormField label="Codigo" className="sm:col-span-1">
+              <FormField label="Código" className="sm:col-span-1">
                 <Input
                   value={item.productCode}
                   {...codeFieldProps(index)}
